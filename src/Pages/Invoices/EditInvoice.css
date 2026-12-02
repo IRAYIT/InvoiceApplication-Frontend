@@ -199,13 +199,21 @@
   padding: 8px 4px;
 }
 
-.ei-table-row input {
+.ei-table-row input,
+.ei-table-row select {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid #d7dde3;
   border-radius: 6px;
   font-size: 13px;
   background: #fff;
+}
+
+.ei-table-row input:focus,
+.ei-table-row select:focus {
+  outline: none;
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgba(63, 127, 224, 0.12);
 }
 
 .ei-drag-handle {

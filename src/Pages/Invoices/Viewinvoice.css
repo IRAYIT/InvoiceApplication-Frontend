@@ -40,6 +40,9 @@
   gap: 28px;
   align-items: start;
   padding-right: 32px;
+  background: #eceef1;
+  border-radius: 8px;
+  padding: 32px 32px 32px 0;
 }
 
 /* ── Invoice document ────────────────────────────────────── */
@@ -47,7 +50,13 @@
   background: #fff;
   border: 1px solid #e6e8ec;
   border-radius: 4px;
-  padding: 32px 36px 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  padding: 40px 48px;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .invoice-doc-header {
@@ -76,7 +85,7 @@
 .invoice-meta-box {
   flex: 1.4;
   border: 1px solid #e6e8ec;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 16px 18px;
 }
 
@@ -135,7 +144,7 @@
 .invoice-address-box {
   flex: 1;
   border: 1px solid #e6e8ec;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   align-self: flex-start;
 }
@@ -244,7 +253,7 @@
   display: flex;
   gap: 40px;
   border: 1px solid #e6e8ec;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 14px 18px;
   font-size: 13px;
 }
@@ -269,7 +278,7 @@
   align-items: center;
   gap: 14px;
   border: 1px solid #e6e8ec;
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 14px 18px;
 }
 
@@ -538,6 +547,16 @@
   font-size: 13px;
   color: #8a8f96;
 }
+.send-banner-success {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid #b7e4c7;
+  border-radius: 6px;
+  background-color: #d8f3dc;
+  color: #1b4332;
+  font-size: 14px;
+  font-weight: 500;
+}
 
 @media (max-width: 900px) {
   .invoice-view-grid {
@@ -550,4 +569,293 @@
     flex-direction: column;
     gap: 14px;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   InvoiceDocument.css
+   Styles the printable invoice (the section that is turned into
+   the PDF). Import it AFTER ViewInvoice.css in ViewInvoice.jsx.
+   All class names start with "inv-" so nothing in the sidebar or
+   the rest of the page is affected.
+   ───────────────────────────────────────────────────────────── */
+
+.invoice-doc.invoice-paper {
+  --inv-blue: #5b9de1;
+  --inv-border: #dfe3e8;
+  --inv-text: #1f2328;
+  --inv-muted: #5f6670;
+
+  /* Reset anything the old .invoice-doc rules might set */
+  height: auto;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--inv-border);
+  background: #ffffff;
+
+  /* A4 proportions: acts as a minimum height, grows if content is longer */
+  aspect-ratio: 210 / 297;
+  box-sizing: border-box;
+  padding: 34px 36px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--inv-text);
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+.invoice-paper .inv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.invoice-paper .inv-company-name {
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--inv-blue);
+  line-height: 1.1;
+}
+
+.invoice-paper .inv-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--inv-blue);
+  letter-spacing: 0.5px;
+  padding: 2px 0;
+  border-top: 1px solid var(--inv-border);
+  border-bottom: 1px solid var(--inv-border);
+  line-height: 1.15;
+}
+
+/* ── Rounded cards ────────────────────────────────────────── */
+.invoice-paper .inv-card {
+  border: 1px solid var(--inv-border);
+  border-radius: 12px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+/* ── Top row: details + bill to ───────────────────────────── */
+.invoice-paper .inv-top-row {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  flex: none;
+}
+
+.invoice-paper .inv-meta-card {
+  flex: 1.55;
+  padding: 16px 18px;
+}
+
+.invoice-paper .inv-billto-card {
+  flex: 1;
+  padding: 8px;
+}
+
+.invoice-paper .inv-meta-grid {
+  display: flex;
+  gap: 24px;
+}
+
+.invoice-paper .inv-meta-fields {
+  flex: none;
+}
+
+.invoice-paper .inv-meta-row {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 3px;
+}
+
+.invoice-paper .inv-meta-label {
+  width: 118px;
+  font-weight: 700;
+}
+
+.invoice-paper .inv-meta-value {
+  min-width: 80px;
+}
+
+.invoice-paper .inv-meta-value.is-bold {
+  font-weight: 700;
+}
+
+.invoice-paper .inv-meta-refs {
+  flex: 1;
+}
+
+.invoice-paper .inv-ref-block {
+  margin-bottom: 4px;
+}
+
+.invoice-paper .inv-ref-label {
+  display: block;
+  font-weight: 700;
+}
+
+.invoice-paper .inv-note {
+  margin: 16px 0 0;
+}
+
+.invoice-paper .inv-billto-bar {
+  background: var(--inv-blue);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.invoice-paper .inv-billto-body {
+  padding: 18px 10px 8px;
+}
+
+.invoice-paper .inv-billto-body strong {
+  display: block;
+}
+
+/* ── Items card ───────────────────────────────────────────── */
+.invoice-paper .inv-items-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 14px;
+}
+
+.invoice-paper .inv-items-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.invoice-paper .inv-items-table th {
+  background: var(--inv-blue);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: right;
+  padding: 6px 10px;
+}
+
+.invoice-paper .inv-items-table th:first-child {
+  text-align: left;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  width: 46%;
+}
+
+.invoice-paper .inv-items-table th:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.invoice-paper .inv-items-table td {
+  text-align: right;
+  padding: 4px 10px;
+  vertical-align: top;
+}
+
+.invoice-paper .inv-items-table td:first-child {
+  text-align: left;
+}
+
+/* Empty space that pushes the totals down to the bottom of the card */
+.invoice-paper .inv-items-spacer {
+  flex: 1 1 auto;
+  min-height: 24px;
+}
+
+.invoice-paper .inv-totals {
+  padding: 0 10px;
+}
+
+.invoice-paper .inv-totals-line {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  line-height: 1.5;
+}
+
+.invoice-paper .inv-totals-label {
+  text-align: right;
+}
+
+.invoice-paper .inv-totals-value {
+  min-width: 104px;
+  text-align: right;
+}
+
+.invoice-paper .inv-extra-fields {
+  padding: 10px 10px 0;
+}
+
+.invoice-paper .inv-extra-line {
+  margin-bottom: 6px;
+}
+
+.invoice-paper .inv-extra-label {
+  font-weight: 700;
+}
+
+.invoice-paper .inv-grand {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 12px 10px 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--inv-border);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ── Footer cards ─────────────────────────────────────────── */
+.invoice-paper .inv-footer-card {
+  flex: none;
+  padding: 14px 16px 12px;
+}
+
+.invoice-paper .inv-footer-cols {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.invoice-paper .inv-footer-label {
+  font-weight: 700;
+}
+
+.invoice-paper .inv-footer-value {
+  white-space: pre-line;
+}
+
+.invoice-paper .inv-footer-sub {
+  margin-top: 8px;
+}
+
+.invoice-paper .inv-ftax {
+  margin-top: 12px;
+  text-align: right;
+}
+
+.invoice-paper .inv-brand-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+.invoice-paper .inv-brand-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
 }

@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "./authClient";
 
 // Matches EstimateController exactly:
 //   POST   /api/v1/estimates
@@ -9,11 +9,18 @@ import axios from "axios";
 const API_BASE = "https://invoice-app-iray-gvctcjhfe6gzf0cc.centralindia-01.azurewebsites.net/api/v1/estimates";
 
 const EstimateService = {
-  createEstimate: (payload) => axios.post(API_BASE, payload),
-  getAllEstimates: () => axios.get(API_BASE),
-  getEstimateById: (id) => axios.get(`${API_BASE}/${id}`),
-  updateEstimate: (id, payload) => axios.put(`${API_BASE}/${id}`, payload),
-  deleteEstimate: (id) => axios.delete(`${API_BASE}/${id}`),
+  createEstimate: (payload) => api.post(API_BASE, payload),
+  getAllEstimates: () => api.get(API_BASE),
+  getEstimateById: (id) => api.get(`${API_BASE}/${id}`),
+  getEstimatesByClientId: (clientId) => api.get(`${API_BASE}/client/${clientId}`),
+  updateEstimate: (id, payload) => api.put(`${API_BASE}/${id}`, payload),
+  deleteEstimate: (id) => api.delete(`${API_BASE}/${id}`),
+  sendEstimate: (id) => api.patch(`${API_BASE}/${id}/send`),
+  approveEstimate: (id) => api.patch(`${API_BASE}/${id}/approve`),
+  rejectEstimate: (id) => api.patch(`${API_BASE}/${id}/reject`),
+  convertToInvoice: (id) => api.post(`${API_BASE}/${id}/convert-to-invoice`),
+  updateCurrency: (id, currency) =>
+    api.patch(`${API_BASE}/${id}/currency`, null, { params: { currency } }),
 };
 
 export default EstimateService;

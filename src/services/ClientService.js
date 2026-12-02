@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "./authClient";
 
 const API_BASE_URL = "https://invoice-app-iray-gvctcjhfe6gzf0cc.centralindia-01.azurewebsites.net/api/v1/clients";
 
@@ -12,7 +12,7 @@ const apiClient = axios.create({
 const ClientService = {
   getAllClients: async () => {
     try {
-      const response = await apiClient.get("");
+      const response = await api.get(API_BASE_URL);
       return response.data;
     } catch (error) {
       console.error("Error fetching clients:", error);
@@ -22,7 +22,7 @@ const ClientService = {
 
   getClientById: async (id) => {
     try {
-      const response = await apiClient.get(`/${id}`);
+      const response = await api.get(`${API_BASE_URL}/${id}`);
       return response.data;
     } catch (error) {
       console.error(`Error fetching client with id ${id}:`, error);
@@ -32,7 +32,7 @@ const ClientService = {
 
   createClient: async (clientData) => {
     try {
-      const response = await apiClient.post("", clientData);
+      const response = await api.post(API_BASE_URL, clientData);
       return response.data;
     } catch (error) {
       console.error("Error creating client:", error);
@@ -42,7 +42,7 @@ const ClientService = {
 
   updateClient: async (id, clientData) => {
     try {
-      const response = await apiClient.put(`/${id}`, clientData);
+      const response = await api.put(`${API_BASE_URL}/${id}`, clientData);
       return response.data;
     } catch (error) {
       console.error(`Error updating client with id ${id}:`, error);
@@ -52,7 +52,7 @@ const ClientService = {
 
   deleteClient: async (id) => {
     try {
-      const response = await apiClient.delete(`/${id}`);
+      const response = await api.delete(`${API_BASE_URL}/${id}`);
       return response.data;
     } catch (error) {
       console.error(`Error deleting client with id ${id}:`, error);
