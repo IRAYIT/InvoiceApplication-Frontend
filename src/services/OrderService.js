@@ -1,6 +1,6 @@
 import { api } from "./authClient";
 
-const API_BASE_URL = "/api/v1/orders";
+const API_BASE_URL = "https://invoice-app-iray-gvctcjhfe6gzf0cc.centralindia-01.azurewebsites.net/api/v1/orders";
 
 const OrderService = {
   createOrder: (payload) => api.post(API_BASE_URL, payload),

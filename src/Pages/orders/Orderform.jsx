@@ -2,8 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import OrderService from "../../services/OrderService";
 import ClientService from "../../services/ClientService";
 import ClientQuickEditModal from "../clients/ClientQuickEditModal";
-import { createPortal } from "react-dom";
-import "./OrderForm.css";
+import "./Orderform.css"; 
 
 /* Small inline icon set — same set used on EstimateForm, no external
    icon package required */
@@ -368,7 +367,9 @@ export default function OrderForm({
     setLoadingClients(true);
     setClientFetchError(null);
     try {
-      const data = await ClientService.getAllClients();
+      const res = await fetch("https://invoice-app-iray-gvctcjhfe6gzf0cc.centralindia-01.azurewebsites.net/api/v1/clients");
+      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+      const data = await res.json();
       const list = Array.isArray(data) ? data : data?.content ?? [];
       setClientList(list);
     } catch (err) {

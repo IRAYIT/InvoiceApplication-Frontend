@@ -3,10 +3,10 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { useTranslation } from "react-i18next";
 import InvoiceService from "../../services/InvoicesService";
-import "./ViewInvoice.css";
+import "./Viewinvoice.css";
 import PaymentModal from "./PaymentModal";
 import SendInvoicePanel from "./Sendinvoicepanel";
-import ConfirmDialog from "./ConfirmDialog";
+import ConfirmDialog from "./Confirmdialog";
 import companyLogo from "../../assets/logo192.png";
 
 /* ── Small inline icons (kept consistent with ManageInvoices icon set) ──

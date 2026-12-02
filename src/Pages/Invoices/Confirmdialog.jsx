@@ -1,6 +1,5 @@
 import React from "react";
-import { useTranslation } from "react-i18next";
-import "./ConfirmDialog.css";
+import "./Confirmdialog.css";   
 
 export default function ConfirmDialog({
   message,
