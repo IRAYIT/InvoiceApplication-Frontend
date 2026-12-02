@@ -130,9 +130,9 @@ const ROT_GROUP_FIELD_KEYS = ["brfOrgNo", "apartmentDesignation", "propertyDesig
    popup can't be reliably restyled cross-browser) with a fully custom
    button + list, matching the same design language as the "More
    options" dropdown elsewhere on this page. */
-   function PillDropdown({ icon, label, value, options, onChange, renderOption }) {
-    const display = renderOption || ((v) => v);
-    const [open, setOpen] = useState(false);
+function PillDropdown({ icon, label, value, options, onChange, renderOption }) {
+  const display = renderOption || ((v) => v);
+  const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -549,17 +549,17 @@ export default function InvoiceForm({
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       const data = await res.json();
       const list = Array.isArray(data) ? data : data?.content ?? [];
+      setClientList(list);
       if (list.length) {
         // eslint-disable-next-line no-console
         console.log("Client API sample record (check field names):", list[0]);
       }
+    } catch (err) {
+      setClientFetchError(err?.message || t("invoiceForm.loadClientsFailed"));
+    } finally {
+      setLoadingClients(false);
     }
-  } catch (err) {
-    setClientFetchError(err?.message || t("invoiceForm.loadClientsFailed"));
-  } finally {
-    setLoadingClients(false);
-  }
-}, []);
+  }, [t]);
 
   const handleClientFieldClick = () => {
     setShowClientDropdown((prev) => !prev);
@@ -716,7 +716,7 @@ export default function InvoiceForm({
     <main className="if-content">
       <div className="if-page-header">
         <div className="if-page-title">
-        {isEditMode ? t("invoiceForm.editTitle") : t("invoiceForm.newTitle")} {t("invoiceForm.invoiceWord")}
+          {isEditMode ? t("invoiceForm.editTitle") : t("invoiceForm.newTitle")} {t("invoiceForm.invoiceWord")}
           {invoiceNumber ? ` (#${invoiceNumber})` : ""}
           {selectedClient?.name ? ` ${t("invoiceForm.toClient", { name: selectedClient.name })}` : ""}
         </div>
@@ -728,7 +728,7 @@ export default function InvoiceForm({
       <div className="if-card">
         <div className={`if-grid-row${isEditMode ? " if-with-status" : ""}`}>
           <div className="if-field if-field-large">
-          <label>{t("invoiceForm.client")}</label>
+            <label>{t("invoiceForm.client")}</label>
             <div className="if-client-field-wrap">
               <div className="if-client-input" onClick={handleClientFieldClick}>
                 <IconCircleX className="if-client-icon" />
@@ -785,7 +785,7 @@ export default function InvoiceForm({
           </div>
 
           <div className="if-field">
-          <label>
+            <label>
               {t("invoiceForm.invoiceNo")}
               <IconHelp className="if-label-help" />
             </label>
@@ -808,7 +808,7 @@ export default function InvoiceForm({
 
         <div className="if-grid-row if-five-cols">
           <div className="if-field">
-          <label>{t("invoiceForm.invoiceDate")}</label>
+            <label>{t("invoiceForm.invoiceDate")}</label>
             <div className="if-icon-input">
               <IconCalendar className="if-input-icon" />
               <input
@@ -819,7 +819,7 @@ export default function InvoiceForm({
             </div>
           </div>
 
-<div className="if-field">
+          <div className="if-field">
             <label>
               {t("invoiceForm.paymentTerms")}
               <IconHelp className="if-label-help" />
@@ -833,7 +833,7 @@ export default function InvoiceForm({
             </select>
           </div>
           <div className="if-field">
-          <label>{t("invoiceForm.dueDate")}</label>
+            <label>{t("invoiceForm.dueDate")}</label>
             <div className="if-icon-input">
               <IconCalendar className="if-input-icon" />
               <input
@@ -848,7 +848,7 @@ export default function InvoiceForm({
           </div>
 
           <div className="if-field">
-          <label>{t("invoiceForm.yourReference")}</label>
+            <label>{t("invoiceForm.yourReference")}</label>
             <input
               value={yourReference}
               onChange={(e) => setYourReference(e.target.value)}
@@ -856,7 +856,7 @@ export default function InvoiceForm({
           </div>
 
           <div className="if-field">
-          <label>{t("invoiceForm.ourReference")}</label>
+            <label>{t("invoiceForm.ourReference")}</label>
             <input
               value={ourReference}
               onChange={(e) => setOurReference(e.target.value)}
@@ -1044,7 +1044,7 @@ export default function InvoiceForm({
             {taxDeductionApplied && (
               <div className="if-tax-deduction-panel if-tax-deduction-applied">
                 <div>
-                <span className="if-tax-deduction-label">{t("invoiceForm.preliminaryTaxDeduction")}</span>
+                  <span className="if-tax-deduction-label">{t("invoiceForm.preliminaryTaxDeduction")}</span>
                   <span className="if-tax-deduction-value">{taxDeductionPercent}%</span>
                 </div>
                 <button
@@ -1080,7 +1080,7 @@ export default function InvoiceForm({
                 onClick={handleConfirmTaxDeduction}
               >
                 {t("invoiceForm.addPreliminaryTaxDeduction")}
-                </button>
+              </button>
               <button
                 type="button"
                 className="if-outline-btn"
@@ -1095,11 +1095,11 @@ export default function InvoiceForm({
         <div className="if-bottom-section">
           <div className="if-actions">
             <button type="button" className="if-outline-btn" onClick={addProductRow}>
-            <IconPlus /> {t("invoiceForm.newProductRow")}
+              <IconPlus /> {t("invoiceForm.newProductRow")}
             </button>
 
             <button type="button" className="if-outline-btn" onClick={addTextRow}>
-            <IconPlus /> {t("invoiceForm.newTextRow")}
+              <IconPlus /> {t("invoiceForm.newTextRow")}
             </button>
 
             <div className="if-more-options">
@@ -1148,17 +1148,17 @@ export default function InvoiceForm({
 
           <div className="if-summary">
             <div>
-            <span>{t("invoiceForm.subtotal")}</span>
+              <span>{t("invoiceForm.subtotal")}</span>
               <strong>{subtotal.toFixed(2)}</strong>
             </div>
 
             <div>
-            <span>{t("invoiceForm.tax")}</span>
-            <strong>{taxAmount.toFixed(2)}</strong>
+              <span>{t("invoiceForm.tax")}</span>
+              <strong>{taxAmount.toFixed(2)}</strong>
             </div>
 
             <div>
-            <span>{t("invoiceForm.total")}</span>
+              <span>{t("invoiceForm.total")}</span>
               <strong>{totalAmount.toFixed(2)}</strong>
             </div>
           </div>
@@ -1183,7 +1183,7 @@ export default function InvoiceForm({
 
       {/* Footer */}
       <footer className="if-footer">
-      <span>♡ {t("footer.faq")}</span>
+        <span>♡ {t("footer.faq")}</span>
         <span>❓ {t("footer.help")}</span>
         <span>✉ {t("footer.emailUs")}</span>
         <span>☎ {t("footer.callUs")}</span>
