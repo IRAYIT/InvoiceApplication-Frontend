@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import OrderService from "../../services/OrderService";
-import { authFetch } from "../../services/authClient";
+import ClientService from "../../services/ClientService";
 import ClientQuickEditModal from "../clients/ClientQuickEditModal";
 import { createPortal } from "react-dom";
 import "./OrderForm.css";
@@ -368,9 +368,7 @@ export default function OrderForm({
     setLoadingClients(true);
     setClientFetchError(null);
     try {
-      const res = await authFetch("https://invoice-app-iray.azurewebsites.net/api/v1/clients");
-      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-      const data = await res.json();
+      const data = await ClientService.getAllClients();
       const list = Array.isArray(data) ? data : data?.content ?? [];
       setClientList(list);
     } catch (err) {

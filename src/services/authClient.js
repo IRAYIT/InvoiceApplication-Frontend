@@ -18,6 +18,8 @@ export const authApi = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+export const api = axios.create({ baseURL: API_URL });
+
 const accountApi = axios.create({
   baseURL: `${API_URL}/api/account`,
   withCredentials: true,
@@ -65,6 +67,11 @@ export function attachAuth(instance) {
     (response) => response,
     async (error) => {
       const original = error.config;
+      if (error.response?.status === 401 && (!original || original._retried)) {
+        accessToken = null;
+        window.dispatchEvent(new Event("auth:logout"));
+        return Promise.reject(error);
+      }
       if (error.response?.status === 401 && original && !original._retried) {
         original._retried = true;
         try {
@@ -105,8 +112,7 @@ export async function authFetch(url, options = {}) {
   return res;
 }
 
-// Every normal request in the app (axios.get, axios.post, ...) now carries the token.
-attachAuth(axios);
+attachAuth(api);
 attachAuth(accountApi);
 
 // ------------------------------------------------------------------ API calls

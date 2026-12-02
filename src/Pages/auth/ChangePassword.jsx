@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "./authContext";
 import { errorKey } from "../../services/authClient";
 import PasswordField from "./PasswordField";
-import { MIN_PASSWORD_LENGTH, passwordProblem } from "./passwordRules";
+import { passwordProblem } from "./passwordRules";
 import "./auth.css";
 
 /** Inside the app: a logged-in user changes their own password (current + new + confirm). */
@@ -79,7 +79,7 @@ export default function ChangePassword() {
             value={password}
             onChange={setPassword}
             autoComplete="new-password"
-            hint={t("auth.passwordHint", { min: MIN_PASSWORD_LENGTH })}
+            hint={t("auth.passwordHint")}
           />
           <PasswordField
             id="cp-confirm"

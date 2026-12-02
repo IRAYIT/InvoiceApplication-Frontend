@@ -1,20 +1,20 @@
-import axios from "axios";
+import { api } from "./authClient";
 
-const API_URL = "https://invoice-app-iray.azurewebsites.net/api/v1/client-contacts";
+const API_URL = "/api/v1/client-contacts";
 
 const ClientContactService = {
 
   getContactsByClientId: (clientId) =>
-    axios.get(`${API_URL}/client/${clientId}`),
+    api.get(`${API_URL}/client/${clientId}`),
 
   createContact: (clientId, data) =>
-    axios.post(`${API_URL}/client/${clientId}`, data),
+    api.post(`${API_URL}/client/${clientId}`, data),
 
   updateContact: (contactId, data) =>
-    axios.put(`${API_URL}/${contactId}`, data),
+    api.put(`${API_URL}/${contactId}`, data),
 
   deleteContact: (contactId) =>
-    axios.delete(`${API_URL}/${contactId}`),
+    api.delete(`${API_URL}/${contactId}`),
 };
 
 export default ClientContactService;

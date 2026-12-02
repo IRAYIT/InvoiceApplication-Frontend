@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useTranslation } from "react-i18next";
 import InvoiceService from "../../services/InvoicesService";
 import "./EditInvoice.css";
+import { getVatRateOptions } from "../../constants/vat";
 
 /* ── Small inline icons ─────────────────────────────────────────── */
 const IconCircleX = (props) => (
@@ -733,12 +734,17 @@ export default function EditInvoice({ invoiceId, onNavigate, onEditClient }) {
                     value={row.unitPrice}
                     onChange={(e) => updateRow(row.rowKey, { unitPrice: e.target.value })}
                   />
-                  <input
-                    type="number"
-                    min="0"
+                  <select
+                    aria-label={t("invoiceForm.table.vatPercent")}
                     value={row.taxPercent}
-                    onChange={(e) => updateRow(row.rowKey, { taxPercent: e.target.value })}
-                  />
+                    onChange={(e) => updateRow(row.rowKey, { taxPercent: Number(e.target.value) })}
+                  >
+                    {getVatRateOptions(row.taxPercent).map((rate) => (
+                      <option key={rate} value={rate}>
+                        {rate}%
+                      </option>
+                    ))}
+                  </select>
                   <input
                     type="number"
                     min="0"

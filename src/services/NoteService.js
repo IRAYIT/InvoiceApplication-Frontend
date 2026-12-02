@@ -1,31 +1,31 @@
-import axios from "axios";
+import { api } from "./authClient";
 
-const API_URL = "https://invoice-app-iray.azurewebsites.net/api/v1/clients";
+const API_URL = "/api/v1/clients";
 
 const NotesService = {
 
   getNotesByClientId: (clientId, search = "") => {
-    return axios.get(`${API_URL}/${clientId}/notes`, {
+    return api.get(`${API_URL}/${clientId}/notes`, {
       params: search ? { search } : {},
     });
   },
 
   createNote: (clientId, noteData) => {
-    return axios.post(
+    return api.post(
       `${API_URL}/${clientId}/notes`,
       noteData
     );
   },
 
   updateNote: (noteId, noteData) => {
-    return axios.put(
+    return api.put(
       `${API_URL}/notes/${noteId}`,
       noteData
     );
   },
 
   deleteNote: (noteId) => {
-    return axios.delete(
+    return api.delete(
       `${API_URL}/notes/${noteId}`
     );
   },

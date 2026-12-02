@@ -434,7 +434,8 @@
   border-bottom: none;
 }
 
-.if-table-row input {
+.if-table-row input,
+.if-table-row select {
   height: 42px;
   border: 1px solid #d1dce2;
   border-radius: 4px;
@@ -443,9 +444,11 @@
   color: #24485f;
   width: 100%;
   font-family: inherit;
+  background: #fff;
 }
 
-.if-table-row input:focus {
+.if-table-row input:focus,
+.if-table-row select:focus {
   outline: none;
   border-color: var(--brand-blue);
   box-shadow: 0 0 0 3px rgba(63, 127, 224, 0.12);

@@ -134,23 +134,23 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
 
   useEffect(() => {
     if (!id) return;
-  
+
     let cancelled = false;
-  
+
     const fetchPaymentHistory = async () => {
       setPaymentHistoryLoading(true);
       setPaymentHistoryError(null);
-  
+
       try {
         const { data } = await InvoiceService.getPayments(id);
-  
+
         if (cancelled) return;
-  
+
         // Adjust this based on your actual backend response
         const payments = Array.isArray(data)
           ? data
           : data?.payments || [];
-  
+
         setPaymentHistory(payments);
       } catch (err) {
         if (!cancelled) {
@@ -165,18 +165,20 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
         }
       }
     };
-  
+
     fetchPaymentHistory();
-  
+
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
     if (autoPrint && invoice && !loading) {
       handleViewPdf();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoPrint, loading]);
 
   const handlePaidCheckbox = () => {
@@ -190,10 +192,10 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
       status: summary.status,
       amountPaid: summary.totalPaid,
     }));
-  
+
     // Update payment history immediately after saving
     setPaymentHistory(summary.payments || []);
-  
+
     setPaymentModalOpen(false);
   };
 
@@ -259,10 +261,26 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
     if (!node) return;
 
     try {
+      // A4 ratio: height = width * 297 / 210
+      const a4MinHeight = Math.round((node.offsetWidth * 297) / 210);
+
       const canvas = await html2canvas(node, {
         scale: 2,
         useCORS: true,
         backgroundColor: "#ffffff",
+        // Only change the cloned copy used for the PDF, so the on-screen
+        // invoice stays exactly as it is.
+        onclone: (clonedDoc) => {
+          const el = clonedDoc.querySelector(".invoice-paper");
+          if (!el) return;
+          el.style.boxSizing = "border-box";
+          el.style.minHeight = `${a4MinHeight}px`;
+          el.style.display = "flex";
+          el.style.flexDirection = "column";
+
+          // The items card (flex: 1) stretches, so totals and footer
+          // boxes end up at the bottom of the A4 page.
+        },
       });
 
       const imgData = canvas.toDataURL("image/png");
@@ -346,6 +364,22 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
   // line item's taxPercent (falls back to 25 if there are no items).
   const vatRate = items[0]?.taxPercent ?? 25;
 
+  // Our company name shown top-left on the invoice (falls back to the app brand)
+  const companyName = invoice.companyName || BRAND_NAME;
+
+  // Address entered when the client was created
+  const clientAddressLines =
+    invoice.billingAddressLines && invoice.billingAddressLines.length > 0
+      ? invoice.billingAddressLines
+      : [
+          invoice.clientAddress?.careOf,
+          invoice.clientAddress?.streetAddress,
+          [invoice.clientAddress?.zipCode, invoice.clientAddress?.city]
+            .filter(Boolean)
+            .join(" "),
+          invoice.clientAddress?.country,
+        ].filter(Boolean);
+
   const history = invoice.history || [];
 
   const paymentEvents = paymentHistory.map((payment) => ({
@@ -381,60 +415,65 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
       )}
 
       <div className="invoice-view-grid">
-        {/* ── Invoice document ─────────────────────────────── */}
-        <section className="invoice-doc" ref={invoiceDocRef}>
-          <div className="invoice-doc-header">
-          <h1 className="invoice-doc-title">{t("viewInvoice.docTitle")}</h1>
+        {/* ── Invoice document (layout matches the reference PDF) ── */}
+        <section className="invoice-doc invoice-paper" ref={invoiceDocRef}>
+          {/* Header: our company name on the left, document title on the right */}
+          <div className="inv-header">
+            <div className="inv-company-name">{companyName}</div>
+            <div className="inv-title">{t("viewInvoice.docTitle")}</div>
           </div>
 
-          <div className="invoice-meta-row">
-            <div className="invoice-meta-box">
-              <div className="meta-box-columns">
-                <div className="meta-fields-col">
-                  <div className="meta-line">
-                  <span>{t("viewInvoice.meta.invoiceNo")}</span>
-                    <strong>{invoice.invoiceNumber}</strong>
+          {/* Invoice details + Bill to */}
+          <div className="inv-top-row">
+            <div className="inv-card inv-meta-card">
+              <div className="inv-meta-grid">
+                <div className="inv-meta-fields">
+                  <div className="inv-meta-row">
+                    <span className="inv-meta-label">{t("viewInvoice.meta.invoiceNo")}</span>
+                    <span className="inv-meta-value">{invoice.invoiceNumber}</span>
                   </div>
-                  <div className="meta-line">
-                  <span>{t("viewInvoice.meta.clientNo")}</span>
-                    <strong>{invoice.clientNumber ?? invoice.clientId}</strong>
+                  <div className="inv-meta-row">
+                    <span className="inv-meta-label">{t("viewInvoice.meta.clientNo")}</span>
+                    <span className="inv-meta-value">{invoice.clientNumber ?? invoice.clientId}</span>
                   </div>
-                  <div className="meta-line">
-                  <span>{t("viewInvoice.meta.invoiceDate")}</span>
-                    <strong>{invoice.invoiceDate}</strong>
+                  <div className="inv-meta-row">
+                    <span className="inv-meta-label">{t("viewInvoice.meta.invoiceDate")}</span>
+                    <span className="inv-meta-value">{invoice.invoiceDate}</span>
                   </div>
-                  <div className="meta-line">
-                  <span>{t("viewInvoice.meta.paymentTerms")}</span>
-                  <strong>{invoice.paymentTerms || t("invoiceForm.paymentTermsOptions.Net 30")}</strong>
+                  <div className="inv-meta-row">
+                    <span className="inv-meta-label">{t("viewInvoice.meta.paymentTerms")}</span>
+                    <span className="inv-meta-value">
+                      {invoice.paymentTerms || t("invoiceForm.paymentTermsOptions.Net 30")}
+                    </span>
                   </div>
-                  <div className="meta-line">
-                  <span>{t("viewInvoice.meta.paymentDue")}</span>
-                    <strong>{invoice.dueDate}</strong>
+                  <div className="inv-meta-row">
+                    <span className="inv-meta-label">{t("viewInvoice.meta.paymentDue")}</span>
+                    <span className="inv-meta-value is-bold">{invoice.dueDate}</span>
                   </div>
                 </div>
 
-                <div className="meta-refs-col">
+                <div className="inv-meta-refs">
                   {invoice.yourReference && (
-                    <div className="meta-reference-block">
-                      <span className="meta-reference-label">{t("viewInvoice.meta.yourReference")}</span>
-                      <div className="meta-reference-value">{invoice.yourReference}</div>
+                    <div className="inv-ref-block">
+                      <span className="inv-ref-label">{t("viewInvoice.meta.yourReference")}</span>
+                      <span>{invoice.yourReference}</span>
                     </div>
                   )}
                   {invoice.ourReference && (
-                    <div className="meta-reference-block">
-                      <span className="meta-reference-label">{t("viewInvoice.meta.ourReference")}</span>
-                      <div className="meta-reference-value">{invoice.ourReference}</div>
+                    <div className="inv-ref-block">
+                      <span className="inv-ref-label">{t("viewInvoice.meta.ourReference")}</span>
+                      <span>{invoice.ourReference}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <p className="meta-note">{t("viewInvoice.interestNote")}</p>
+              <p className="inv-note">{t("viewInvoice.interestNote")}</p>
             </div>
 
-            <div className="invoice-address-box">
-            <div className="address-label">{t("clients.detail.billTo")}</div>
-              <div className="address-body">
+            <div className="inv-card inv-billto-card">
+              <div className="inv-billto-bar">{t("clients.detail.billTo")}</div>
+              <div className="inv-billto-body">
                 <strong>{invoice.clientName}</strong>
                 {(invoice.billingAddressLines || []).map((line, i) => (
                   <div key={i}>{line}</div>
@@ -443,99 +482,153 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
             </div>
           </div>
 
-          <table className="invoice-items-table">
-            <thead>
-              <tr>
-              <th>{t("viewInvoice.table.product")}</th>
-                <th>{t("viewInvoice.table.quantity")}</th>
-                <th>{t("viewInvoice.table.pricePerUnit")}</th>
-                <th>{t("viewInvoice.table.total")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.length === 0 ? (
+          {/* Items + totals. This card stretches, so the totals always
+              sit at the bottom of the page like the reference. */}
+          <div className="inv-card inv-items-card">
+            <table className="inv-items-table">
+              <thead>
                 <tr>
-                  <td></td>
-                  <td>1.00</td>
-                  <td>0.00</td>
-                  <td>0.00</td>
+                  <th>{t("viewInvoice.table.product")}</th>
+                  <th>{t("viewInvoice.table.quantity")}</th>
+                  <th>{t("viewInvoice.table.pricePerUnit")}</th>
+                  <th>{t("viewInvoice.table.total")}</th>
                 </tr>
-              ) : (
-                items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.description}</td>
-                    <td>{Number(item.quantity || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
-                    <td>{Number(item.unitPrice || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
-                    <td>{Number(item.lineTotal || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+              </thead>
+              <tbody>
+                {items.length === 0 ? (
+                  <tr>
+                    <td></td>
+                    <td>1.00</td>
+                    <td>0.00</td>
+                    <td>0.00</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  items.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.description}</td>
+                      <td>
+                        {Number(item.quantity || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        {item.unit ? ` ${item.unit}` : ""}
+                      </td>
+                      <td>{Number(item.unitPrice || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                      <td>{Number(item.lineTotal || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
 
-          <div className="invoice-totals">
-            <div className="totals-line">
-            <span>{t("viewInvoice.totals.net")}</span>
-              <span>{formatKr(net)}</span>
+            <div className="inv-items-spacer" />
+
+            <div className="inv-totals">
+              <div className="inv-totals-line">
+                <span className="inv-totals-label">{t("viewInvoice.totals.net")}</span>
+                <span className="inv-totals-value">{formatKr(net)}</span>
+              </div>
+              <div className="inv-totals-line">
+                <span className="inv-totals-label">
+                  {t("viewInvoice.totals.vatCalculated", { rate: vatRate, net: formatKr(net) })}
+                </span>
+                <span className="inv-totals-value">{formatKr(vatAmount)}</span>
+              </div>
+              <div className="inv-totals-line">
+                <span className="inv-totals-label">{t("viewInvoice.totals.rounding")}</span>
+                <span className="inv-totals-value">{formatKr(rounding)}</span>
+              </div>
             </div>
-            <div className="totals-line">
-            <span>{t("viewInvoice.totals.vatCalculated", { rate: vatRate, net: formatKr(net) })}</span>
-              <span>{formatKr(vatAmount)}</span>
-            </div>
-            <div className="totals-line">
-            <span>{t("viewInvoice.totals.rounding")}</span>
-              <span>{formatKr(rounding)}</span>
-            </div>
-            <div className="totals-line totals-grand">
-            <span>{t("viewInvoice.totals.totalDue")}</span>
+
+            {/* "More options" extra fields + tax deduction */}
+            {(extraFields.length > 0 || taxDeductionApplied) && (
+              <div className="inv-extra-fields">
+                {extraFields.map((field, i) => (
+                  <div className="inv-extra-line" key={i}>
+                    <span className="inv-extra-label">
+                      {t(EXTRA_FIELD_LABEL_KEYS[field.key] || field.key, { defaultValue: field.key })}
+                    </span>
+                    <div>{field.text}</div>
+                  </div>
+                ))}
+                {taxDeductionApplied && (
+                  <div className="inv-extra-line">
+                    <span className="inv-extra-label">{t("invoiceForm.preliminaryTaxDeduction")}</span>
+                    <div>{invoice.taxDeductionPercent}%</div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="inv-grand">
+              <span>{t("viewInvoice.totals.totalDue")}</span>
               <span>{formatKr(grandTotal)}</span>
             </div>
           </div>
 
-          {/* ── "More options" extra fields + tax deduction ───────────
-              Previously this data was UI-only and never reached the
-              backend, so nothing rendered here even after saving. */}
-          {(extraFields.length > 0 || taxDeductionApplied) && (
-            <div className="invoice-extra-fields">
-              {extraFields.map((field, i) => (
-                <div className="extra-field-line" key={i}>
-                  <span className="extra-field-label">{t(EXTRA_FIELD_LABEL_KEYS[field.key] || field.key, { defaultValue: field.key })}</span>
-                  <div className="extra-field-text">{field.text}</div>
+          {/* Company details footer */}
+          <div className="inv-card inv-footer-card">
+            <div className="inv-footer-cols">
+              <div>
+                <div className="inv-footer-label">{t("viewInvoice.footer.address")}</div>
+                {clientAddressLines.map((line, i) => (
+                  <div key={i}>{line}</div>
+                ))}
+              </div>
+
+              {invoice.companySeat && (
+                <div>
+                  <div className="inv-footer-label">
+                    {t("viewInvoice.footer.companySeat", { defaultValue: "Registered office" })}
+                  </div>
+                  <div>{invoice.companySeat}</div>
                 </div>
-              ))}
-              {taxDeductionApplied && (
-                <div className="extra-field-line">
-                  <span className="extra-field-label">{t("invoiceForm.preliminaryTaxDeduction")}</span>
-                  <div className="extra-field-text">{invoice.taxDeductionPercent}%</div>
+              )}
+
+              {(invoice.companyOrgNo || invoice.companyVatNo) && (
+                <div>
+                  {invoice.companyOrgNo && (
+                    <>
+                      <div className="inv-footer-label">
+                        {t("viewInvoice.footer.orgNo", { defaultValue: "Org. no." })}
+                      </div>
+                      <div>{invoice.companyOrgNo}</div>
+                    </>
+                  )}
+                  {invoice.companyVatNo && (
+                    <div className="inv-footer-sub">
+                      <div className="inv-footer-label">
+                        {t("viewInvoice.footer.vatNo", { defaultValue: "VAT reg. no." })}
+                      </div>
+                      <div>{invoice.companyVatNo}</div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div>
+                <div className="inv-footer-label">{t("viewInvoice.footer.companyEmail")}</div>
+                <div>{invoice.companyEmail}</div>
+              </div>
+
+              {invoice.companyBankgiro && (
+                <div>
+                  <div className="inv-footer-label">
+                    {t("viewInvoice.footer.bankgiro", { defaultValue: "Bankgiro" })}
+                  </div>
+                  <div>{invoice.companyBankgiro}</div>
                 </div>
               )}
             </div>
-          )}
 
-          <div className="invoice-footer-boxes">
-            <div className="footer-box">
-              <div className="footer-col">
-              <div className="footer-label">{t("viewInvoice.footer.address")}</div>
-                <div>{invoice.companyAddress}</div>
-              </div>
-              <div className="footer-col">
-              <div className="footer-label">{t("viewInvoice.footer.companyEmail")}</div>
-                <div>{invoice.companyEmail}</div>
-                {invoice.approvedForFTax && <div className="footer-note">{t("viewInvoice.footer.approvedForFTax")}</div>}
-              </div>
-            </div>
+            {invoice.approvedForFTax && (
+              <div className="inv-ftax">{t("viewInvoice.footer.approvedForFTax")}</div>
+            )}
+          </div>
 
-            {/* ── Branding footer — matches the reference design's
-                "Denna faktura skickades via Fakturan.nu." box. Previously
-                missing entirely from ViewInvoice. */}
-            <div className="footer-brand-box">
-              <img src={companyLogo} alt="Company logo" className="footer-brand-icon" />
-              <div className="footer-brand-text">
-                <div>
-                {t("viewInvoice.footer.sentVia", { brand: BRAND_NAME })}
-                </div>
-                <div>{t("viewInvoice.footer.tagline")}</div>
-              </div>
+          {/* Branding box */}
+          <div className="inv-card inv-brand-card">
+            <img src={companyLogo} alt="Company logo" className="inv-brand-icon" />
+            <div>
+              <div>{t("viewInvoice.footer.sentVia", { brand: BRAND_NAME })}</div>
+              <div>{t("viewInvoice.footer.tagline")}</div>
             </div>
           </div>
         </section>
@@ -549,28 +642,28 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
             onClick={handleSendInvoiceClick}
           >
             {t("invoices.rowActions.send")}
-            </button>
+          </button>
 
           {!(isPaid && isSent) && (
             <button className="btn btn-outline" onClick={() => onNavigate && onNavigate("editInvoice", invoice.id)}>
               {t("viewInvoice.editInvoice")}
-              </button>
+            </button>
           )}
 
           <nav className="sidebar-links">
             <button type="button" onClick={handleViewPdf}>
-            <IconPrint /> {t("invoices.rowActions.viewPdf")}
+              <IconPrint /> {t("invoices.rowActions.viewPdf")}
             </button>
             <button type="button" onClick={handleDuplicateClick}>
-            <IconDuplicate /> {t("invoices.rowActions.duplicate")}
+              <IconDuplicate /> {t("invoices.rowActions.duplicate")}
             </button>
             <button type="button" onClick={handleCredit}>
-            <IconTrash /> {t("invoices.rowActions.credit")}
+              <IconTrash /> {t("invoices.rowActions.credit")}
             </button>
           </nav>
 
           <button type="button" className="sidebar-link go-to-client" onClick={handleGoToClient}>
-          <IconClient /> {t("invoices.rowActions.goToClient")}
+            <IconClient /> {t("invoices.rowActions.goToClient")}
           </button>
 
           <div className="sidebar-flags">
@@ -585,7 +678,7 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
                 onChange={() => {}}
               />
               {t("viewInvoice.paid")}
-              </label>
+            </label>
             <label>
               <input type="checkbox" checked={isSent} onChange={handleSentToggle} />
               {t("viewInvoice.sent")}
@@ -594,13 +687,13 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
 
           <div className="sidebar-history">
             <div className="history-heading">
-            <IconHistory /> {t("viewInvoice.history")}
+              <IconHistory /> {t("viewInvoice.history")}
             </div>
 
             {paymentHistoryLoading ? (
               <p className="history-empty">
-              {t("viewInvoice.loadingPaymentHistory")}
-            </p>
+                {t("viewInvoice.loadingPaymentHistory")}
+              </p>
             ) : paymentHistoryError ? (
               <p className="history-empty">
                 {paymentHistoryError}
@@ -655,7 +748,7 @@ export default function ViewInvoice({ invoiceId, invoice: invoiceProp, onNavigat
 
       {duplicateConfirmOpen && (
         <ConfirmDialog
-        message={t("invoices.duplicateConfirmMessage")}
+          message={t("invoices.duplicateConfirmMessage")}
           onCancel={() => setDuplicateConfirmOpen(false)}
           onConfirm={handleConfirmDuplicate}
         />

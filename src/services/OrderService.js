@@ -1,22 +1,22 @@
-import axios from "axios";
+import { api } from "./authClient";
 
-const API_BASE_URL = "https://invoice-app-iray.azurewebsites.net/api/v1/orders";
+const API_BASE_URL = "/api/v1/orders";
 
 const OrderService = {
-  createOrder: (payload) => axios.post(API_BASE_URL, payload),
+  createOrder: (payload) => api.post(API_BASE_URL, payload),
 
-  updateOrder: (id, payload) => axios.put(`${API_BASE_URL}/${id}`, payload),
+  updateOrder: (id, payload) => api.put(`${API_BASE_URL}/${id}`, payload),
 
   updateOrderStatus: (id, status) =>
-    axios.patch(`${API_BASE_URL}/${id}/status`, { status }),
+    api.patch(`${API_BASE_URL}/${id}/status`, { status }),
 
-  getOrderById: (id) => axios.get(`${API_BASE_URL}/${id}`),
+  getOrderById: (id) => api.get(`${API_BASE_URL}/${id}`),
 
-  getAllOrders: (params = {}) => axios.get(API_BASE_URL, { params }),
+  getAllOrders: (params = {}) => api.get(API_BASE_URL, { params }),
 
-  getOrdersByClient: (clientId) => axios.get(`${API_BASE_URL}/client/${clientId}`),
+  getOrdersByClient: (clientId) => api.get(`${API_BASE_URL}/client/${clientId}`),
 
-  deleteOrder: (id) => axios.delete(`${API_BASE_URL}/${id}`),
+  deleteOrder: (id) => api.delete(`${API_BASE_URL}/${id}`),
 };
 
 export default OrderService;

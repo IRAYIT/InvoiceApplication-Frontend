@@ -1,13 +1,13 @@
-import axios from "axios";
+import { api } from "./authClient";
 
-const API_BASE_URL = "https://invoice-app-iray.azurewebsites.net/api/v1/time-reports";
+const API_BASE_URL = "/api/v1/time-reports";
 
 const TimeReportService = {
-  getReportsByClientId: (clientId) => axios.get(`${API_BASE_URL}/client/${clientId}`),
-  createReport: (clientId, payload) => axios.post(`${API_BASE_URL}/client/${clientId}`, payload),
-  updateReport: (reportId, payload) => axios.put(`${API_BASE_URL}/${reportId}`, payload),
-  toggleInvoiced: (reportId, invoiced) => axios.patch(`${API_BASE_URL}/${reportId}/invoiced`, { invoiced }),
-  deleteReport: (reportId) => axios.delete(`${API_BASE_URL}/${reportId}`),
+  getReportsByClientId: (clientId) => api.get(`${API_BASE_URL}/client/${clientId}`),
+  createReport: (clientId, payload) => api.post(`${API_BASE_URL}/client/${clientId}`, payload),
+  updateReport: (reportId, payload) => api.put(`${API_BASE_URL}/${reportId}`, payload),
+  toggleInvoiced: (reportId, invoiced) => api.patch(`${API_BASE_URL}/${reportId}/invoiced`, { invoiced }),
+  deleteReport: (reportId) => api.delete(`${API_BASE_URL}/${reportId}`),
 };
 
 export default TimeReportService;

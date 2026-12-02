@@ -1,26 +1,26 @@
-import axios from "axios";
+import { api } from "./authClient";
 
-const API_BASE_URL = "https://invoice-app-iray.azurewebsites.net/api/v1/todos";
+const API_BASE_URL = "/api/v1/todos";
 
 const TodoService = {
   getTodosByClientId: (clientId) => {
-    return axios.get(`${API_BASE_URL}/client/${clientId}`);
+    return api.get(`${API_BASE_URL}/client/${clientId}`);
   },
 
   createTodo: (clientId, todoData) => {
-    return axios.post(`${API_BASE_URL}/client/${clientId}`, todoData);
+    return api.post(`${API_BASE_URL}/client/${clientId}`, todoData);
   },
 
   updateTodo: (todoId, todoData) => {
-    return axios.put(`${API_BASE_URL}/${todoId}`, todoData);
+    return api.put(`${API_BASE_URL}/${todoId}`, todoData);
   },
 
   toggleTodoDone: (todoId, done) => {
-    return axios.patch(`${API_BASE_URL}/${todoId}/status`, { done });
+    return api.patch(`${API_BASE_URL}/${todoId}/status`, { done });
   },
 
   deleteTodo: (todoId) => {
-    return axios.delete(`${API_BASE_URL}/${todoId}`);
+    return api.delete(`${API_BASE_URL}/${todoId}`);
   },
 };
 
