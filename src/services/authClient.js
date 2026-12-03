@@ -1,8 +1,7 @@
 import axios from "axios";
 
 // Change this (or set VITE_API_URL in a .env file) when the backend is not on localhost.
-const API_URL = import.meta.env.VITE_API_URL || "https://invoice-app-iray.azurewebsites.net";
-
+const API_URL = import.meta.env.VITE_API_URL || "https://invoice-app-iray-gvctcjhfe6gzf0cc.centralindia-01.azurewebsites.net";
 // The short-lived access token lives only in memory, never in localStorage.
 // After a page reload it is restored from the HttpOnly refresh cookie.
 let accessToken = null;
