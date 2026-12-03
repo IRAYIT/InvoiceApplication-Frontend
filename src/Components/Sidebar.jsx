@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  FiHome,
   FiUsers,
   FiFileText,
   FiClipboard,
-  FiSettings,
   FiChevronDown,
   FiKey,
   FiLogOut,
@@ -17,7 +15,7 @@ import { useAuth } from "../Pages/auth/authContext";
 import "./Sidebar.css";
 
 const menuItems = [
-  { key: "overview", labelKey: "sidebar.overview", icon: FiHome },
+  // { key: "overview", labelKey: "sidebar.overview", icon: FiHome },
   { key: "clients", labelKey: "sidebar.clients", icon: FiUsers },
   { key: "invoices", labelKey: "sidebar.invoices", icon: FiFileText },
   { key: "estimates", labelKey: "sidebar.estimates", icon: FiClipboard },
@@ -25,7 +23,7 @@ const menuItems = [
   // { key: "products", labelKey: "sidebar.products", icon: FiBox },
   // { key: "accounting", labelKey: "sidebar.accounting", icon: FiBookOpen },
   // { key: "statistics", labelKey: "sidebar.statistics", icon: FiPieChart },
-  { key: "settings", labelKey: "sidebar.settings", icon: FiSettings },
+  // { key: "settings", labelKey: "sidebar.settings", icon: FiSettings },
 ];
 
 // "estimates" and "orders" added now that EstimateForm/OrderForm
