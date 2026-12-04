@@ -50,7 +50,7 @@ const Sidebar = ({ activePage, onNavigate }) => {
   const initials =
     `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase() || "?";
   return (
-    <div className="sidebar">
+    <div className="app-sidebar">
      {/* Logo */}
 <div className="logo-container">
   <img src={logo} alt="i-ray IT Solutions" className="logo" />
