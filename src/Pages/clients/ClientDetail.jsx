@@ -44,12 +44,12 @@ const IconTrash = (props) => (
   </svg>
 );
 
-const TABS = ["Invoices", "Estimates", "Orders", "Notes", "Todos", "Time reports"];
+const TABS = ["Invoices", "Estimates", "Notes", "Todos", "Time reports"];
 
 const TAB_LABEL_KEYS = {
   Invoices: "clients.detail.tabs.invoices",
   Estimates: "clients.detail.tabs.estimates",
-  Orders: "clients.detail.tabs.orders",
+  // Orders: "clients.detail.tabs.orders",
   Notes: "clients.detail.tabs.notes",
   Todos: "clients.detail.tabs.todos",
   "Time reports": "clients.detail.tabs.timeReports",
