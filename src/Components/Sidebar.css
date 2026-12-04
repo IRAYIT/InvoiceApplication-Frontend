@@ -52,6 +52,9 @@
    trackpad, or keyboard), it just doesn't show a visible track/thumb. */
 .app-sidebar .menu {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   padding: 8px 12px;
   overflow-y: auto;
   scrollbar-width: none; /* Firefox */
