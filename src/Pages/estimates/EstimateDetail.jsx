@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import EstimateService from "../../services/EstimateService";
 import ClientService from "../../services/ClientService";
 import "./EstimateDetail.css";
@@ -33,16 +34,16 @@ const IconClock = (props) => (
   </svg>
 );
 
-const formatCurrency = (n, currency) =>
-  `${Number(n || 0).toLocaleString("en-IN", {
+const formatCurrency = (n, currency, locale) =>
+  `${Number(n || 0).toLocaleString(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })} ${currency || ""}`;
 
-const formatHistoryDate = (iso) => {
+const formatHistoryDate = (iso, locale) => {
   if (!iso) return "";
   const d = new Date(iso);
-  return d.toLocaleString("en-GB", {
+  return d.toLocaleString(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -85,6 +86,8 @@ const getClientAddressLines = (client) => {
  * - onNavigate  (route, id) => void
  */
 export default function EstimateDetail({ estimateId, onNavigate }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith("sv") ? "sv-SE" : "en-GB";
   const [estimate, setEstimate] = useState(null);
   const [client, setClient] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -116,7 +119,7 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
         }
       })
       .catch((err) => {
-        if (!cancelled) setError(err?.response?.data?.message || "Failed to load estimate.");
+        if (!cancelled) setError(err?.response?.data?.message || i18n.t("estimates.errors.loadOneFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -125,7 +128,7 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
     return () => {
       cancelled = true;
     };
-  }, [estimateId]);
+  }, [estimateId, i18n]);
 
   // No print/PDF endpoint on the backend — falls back to the browser's
   // print dialog, same approach used on the estimates list page.
@@ -133,9 +136,8 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
 
   // No "send" endpoint exists yet.
   const handleSendEstimate = () => {
-    // eslint-disable-next-line no-alert
     alert(
-      `"Send the estimate" isn't wired to the backend yet. Add a POST /api/v1/estimates/${estimateId}/send endpoint to enable this.`
+      t("estimates.errors.sendDetailNotImplemented", { estimateId })
     );
   };
 
@@ -166,7 +168,7 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
   if (loading) {
     return (
       <main className="ed-content">
-        <div className="ed-loading-state">Loading estimate…</div>
+        <div className="ed-loading-state">{t("estimates.form.loading")}</div>
       </main>
     );
   }
@@ -174,9 +176,9 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
   if (error || !estimate) {
     return (
       <main className="ed-content">
-        <div className="ed-error-state">{error || "Estimate not found."}</div>
+        <div className="ed-error-state">{error || t("estimates.errors.notFound")}</div>
         <button className="ed-back-btn" onClick={() => onNavigate && onNavigate("estimates")}>
-          Back to estimates
+          {t("estimates.backToEstimates")}
         </button>
       </main>
     );
@@ -188,10 +190,10 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
   const isCompleted = estimate.status === "APPROVED" || estimate.status === "CONVERTED";
 
   const historyEntries = [
-    estimate.approvedAt && { label: "Marked as approved", date: estimate.approvedAt },
-    estimate.rejectedAt && { label: "Marked as rejected", date: estimate.rejectedAt },
-    estimate.sentAt && { label: "Marked as sent", date: estimate.sentAt },
-    estimate.createdAt && { label: "Created", date: estimate.createdAt },
+    estimate.approvedAt && { labelKey: "history.approved", date: estimate.approvedAt },
+    estimate.rejectedAt && { labelKey: "history.rejected", date: estimate.rejectedAt },
+    estimate.sentAt && { labelKey: "history.sent", date: estimate.sentAt },
+    estimate.createdAt && { labelKey: "history.created", date: estimate.createdAt },
   ]
     .filter(Boolean)
     .sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -201,41 +203,41 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
       <div className="ed-layout">
         {/* Document preview */}
         <div className="ed-document">
-          <div className="ed-document-heading">ESTIMATE</div>
+          <div className="ed-document-heading">{t("estimates.detail.documentTitle")}</div>
 
           <div className="ed-info-grid">
             <div className="ed-info-col">
               <div className="ed-info-row">
-                <span className="ed-info-label">Estimate no.</span>
+                <span className="ed-info-label">{t("estimates.form.estimateNumber")}</span>
                 <span>{estimate.estimateNumber}</span>
               </div>
               <div className="ed-info-row">
-                <span className="ed-info-label">Client no.</span>
+                <span className="ed-info-label">{t("estimates.detail.clientNumber")}</span>
                 <span>{estimate.clientId}</span>
               </div>
               <div className="ed-info-row">
-                <span className="ed-info-label">Estimate date</span>
+                <span className="ed-info-label">{t("estimates.form.estimateDate")}</span>
                 <span>{estimate.issueDate}</span>
               </div>
               <div className="ed-info-row">
-                <span className="ed-info-label">Valid to</span>
+                <span className="ed-info-label">{t("estimates.form.validTo")}</span>
                 <span className="ed-info-strong">{estimate.validUntil}</span>
               </div>
             </div>
 
             <div className="ed-info-col">
               <div className="ed-info-row">
-                <span className="ed-info-label">Your reference</span>
+                <span className="ed-info-label">{t("estimates.form.yourReference")}</span>
                 <span>{yourReference || "—"}</span>
               </div>
               <div className="ed-info-row">
-                <span className="ed-info-label">Our reference</span>
+                <span className="ed-info-label">{t("estimates.form.ourReference")}</span>
                 <span>{ourReference || "—"}</span>
               </div>
             </div>
 
             <div className="ed-address-card">
-              <div className="ed-address-header">Estimate address</div>
+              <div className="ed-address-header">{t("estimates.detail.address")}</div>
               <div className="ed-address-body">
                 <div className="ed-address-name">{estimate.clientName}</div>
                 {addressLines.map((line, i) => (
@@ -248,10 +250,10 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
           <table className="ed-items-table">
             <thead>
               <tr>
-                <th>Product / service</th>
-                <th>Quantity</th>
-                <th>Unit price</th>
-                <th className="ed-col-right">Amount</th>
+                <th>{t("estimates.form.table.productService")}</th>
+                <th>{t("estimates.form.table.quantity")}</th>
+                <th>{t("estimates.detail.unitPrice")}</th>
+                <th className="ed-col-right">{t("estimates.detail.amount")}</th>
               </tr>
             </thead>
             <tbody>
@@ -262,9 +264,9 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
                     {item.quantity}
                     {item.unit ? ` ${item.unit}` : ""}
                   </td>
-                  <td>{formatCurrency(item.unitPrice, estimate.currency)}</td>
+                  <td>{formatCurrency(item.unitPrice, estimate.currency, locale)}</td>
                   <td className="ed-col-right">
-                    {formatCurrency(item.lineTotal, estimate.currency)}
+                    {formatCurrency(item.lineTotal, estimate.currency, locale)}
                   </td>
                 </tr>
               ))}
@@ -273,16 +275,16 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
 
           <div className="ed-totals">
             <div>
-              <span>Net</span>
-              <strong>{formatCurrency(estimate.subtotal, estimate.currency)}</strong>
+              <span>{t("estimates.form.net")}</span>
+              <strong>{formatCurrency(estimate.subtotal, estimate.currency, locale)}</strong>
             </div>
             <div>
-              <span>VAT</span>
-              <strong>{formatCurrency(estimate.vatAmount, estimate.currency)}</strong>
+              <span>{t("estimates.form.vat")}</span>
+              <strong>{formatCurrency(estimate.vatAmount, estimate.currency, locale)}</strong>
             </div>
             <div className="ed-total-final">
-              <span>Total to pay</span>
-              <strong>{formatCurrency(estimate.total, estimate.currency)}</strong>
+              <span>{t("estimates.detail.totalToPay")}</span>
+              <strong>{formatCurrency(estimate.total, estimate.currency, locale)}</strong>
             </div>
           </div>
         </div>
@@ -290,15 +292,15 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
         {/* Action panel */}
         <div className="ed-actions-panel">
           <button type="button" className="ed-send-link" onClick={handleSendEstimate}>
-            Send the estimate
+            {t("estimates.detail.sendEstimate")}
           </button>
 
           <button type="button" className="ed-create-invoice-btn" onClick={handleCreateInvoice}>
-            Create invoice
+            {t("estimates.detail.createInvoice")}
           </button>
 
-          <button type="button" className="ed-create-order-btn" disabled title="Orders module not built yet">
-            Create order
+          <button type="button" className="ed-create-order-btn" disabled title={t("estimates.detail.ordersUnavailable")}>
+            {t("estimates.detail.createOrder")}
           </button>
 
           <button
@@ -306,22 +308,22 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
             className="ed-edit-estimate-btn"
             onClick={() => onNavigate && onNavigate("editEstimate", estimateId)}
           >
-            Edit estimate
+            {t("estimates.form.editEstimate")}
           </button>
 
           <div className="ed-action-links">
             <button type="button" className="ed-action-link" onClick={handleViewAsPdf}>
-              <IconPrinter /> View as PDF (Print)
+              <IconPrinter /> {t("estimates.rowActions.viewPdf")}
             </button>
             <button type="button" className="ed-action-link" onClick={handleDuplicateClick}>
-              <IconDuplicate /> Duplicate
+              <IconDuplicate /> {t("estimates.detail.duplicate")}
             </button>
             <button
               type="button"
               className="ed-action-link"
               onClick={() => onNavigate && onNavigate("clientDetail", estimate.clientId)}
             >
-              <IconUser /> Go to client
+              <IconUser /> {t("estimates.rowActions.goToClient")}
             </button>
           </div>
 
@@ -329,24 +331,24 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
               from here, so they reflect real data (sentAt / status) but
               can't be changed by clicking them. */}
           <div className="ed-flags-row">
-            <label className="ed-flag" title="Read-only until a status-update endpoint exists">
+            <label className="ed-flag" title={t("estimates.detail.readOnlyStatus")}>
               <input type="checkbox" checked={isSent} readOnly />
-              Sent
+              {t("estimates.detail.sent")}
             </label>
-            <label className="ed-flag" title="Read-only until a status-update endpoint exists">
+            <label className="ed-flag" title={t("estimates.detail.readOnlyStatus")}>
               <input type="checkbox" checked={isCompleted} readOnly />
-              Completed
+              {t("estimates.status.completed")}
             </label>
           </div>
 
           <div className="ed-history">
             <div className="ed-history-heading">
-              <IconClock /> History
+              <IconClock /> {t("estimates.detail.history")}
             </div>
             {historyEntries.map((entry, i) => (
               <div className="ed-history-entry" key={i}>
-                <div className="ed-history-label">{entry.label}</div>
-                <div className="ed-history-date">{formatHistoryDate(entry.date)}</div>
+                <div className="ed-history-label">{t(`estimates.${entry.labelKey}`)}</div>
+                <div className="ed-history-date">{formatHistoryDate(entry.date, locale)}</div>
               </div>
             ))}
           </div>
@@ -358,14 +360,14 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
         <div className="ed-modal-overlay" onClick={handleCancelDuplicate}>
           <div className="ed-modal-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="ed-modal-body">
-              Do you want to start a new estimate with the content of this as a starting point?
+              {t("estimates.detail.duplicateConfirmation")}
             </div>
             <div className="ed-modal-actions">
               <button type="button" className="ed-modal-cancel" onClick={handleCancelDuplicate}>
-                Cancel
+                {t("common.cancel")}
               </button>
               <button type="button" className="ed-modal-confirm" onClick={handleConfirmDuplicate}>
-                Yes, continue
+                {t("common.yesContinue")}
               </button>
             </div>
           </div>

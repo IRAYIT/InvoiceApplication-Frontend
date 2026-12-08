@@ -98,6 +98,137 @@
     "statistics": "Statistics",
     "settings": "Settings"
   },
+  "estimates": {
+    "title": "Estimates",
+    "loading": "Loading estimates…",
+    "newEstimate": "New estimate",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "searchPlaceholder": "Search",
+    "empty": "No estimates to show",
+    "backToEstimates": "Back to estimates",
+    "ofWhichVat": "of which VAT {{amount}}",
+    "errors": {
+      "loadFailed": "Failed to load estimates.",
+      "loadOneFailed": "Failed to load estimate.",
+      "loadDuplicateFailed": "Failed to load the estimate to duplicate.",
+      "loadClientsFailed": "Failed to load clients.",
+      "updateStatusFailed": "Failed to update estimate status.",
+      "cannotDelete": "This estimate cannot be deleted.",
+      "deleteTitle": "Unable to delete estimate",
+      "sendNotImplemented": "Sending estimates is not available yet. Estimate #{{estimateNumber}} was not sent.",
+      "sendDetailNotImplemented": "Sending estimates is not available yet. Estimate {{estimateId}} was not sent.",
+      "notFound": "Estimate not found.",
+      "updateCurrencyFailed": "Failed to update currency.",
+      "chooseClient": "Please choose a client before creating the estimate.",
+      "saveFailed": "Failed to save the estimate. Please try again."
+    },
+    "status": {
+      "unanswered": "Unanswered",
+      "waitingAnswer": "Waiting answer",
+      "approved": "Approved",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "completed": "Completed",
+      "draft": "Draft"
+    },
+    "table": {
+      "number": "ESTIMATE NO.",
+      "client": "CLIENT",
+      "total": "TOTAL",
+      "validTo": "VALID TO",
+      "sent": "SENT",
+      "status": "STATUS"
+    },
+    "rowActions": {
+      "label": "Row actions",
+      "goToClient": "Go to client",
+      "viewPdf": "View as PDF (Print)",
+      "send": "Send to client"
+    },
+    "form": {
+      "loading": "Loading estimate…",
+      "to": "to",
+      "client": "Client",
+      "viewEditClient": "View / edit client details",
+      "noClientSelected": "No client selected",
+      "editClient": "Edit client",
+      "loadingClients": "Loading clients…",
+      "noClientsFound": "No clients found.",
+      "estimateNumber": "Estimate no.",
+      "assignedOnSave": "Assigned on save",
+      "estimateDate": "Estimate date",
+      "paymentTerms": "Payment terms",
+      "paymentTermsOptions": {
+        "dueOnReceipt": "Due on receipt",
+        "net15": "Net 15",
+        "net30": "Net 30",
+        "net45": "Net 45",
+        "net60": "Net 60"
+      },
+      "validTo": "Valid to",
+      "yourReference": "Your reference",
+      "ourReference": "Our reference",
+      "language": "Language",
+      "languages": {
+        "Swedish": "Swedish",
+        "English": "English",
+        "Norwegian": "Norwegian",
+        "Danish": "Danish",
+        "Finnish": "Finnish"
+      },
+      "currency": "Currency",
+      "updatingCurrency": "Updating currency…",
+      "table": {
+        "productService": "PRODUCT / SERVICE",
+        "quantity": "QUANTITY",
+        "unit": "UNIT",
+        "price": "PRICE",
+        "excl": "EXCL.",
+        "vatPercent": "VAT%",
+        "total": "TOTAL"
+      },
+      "chooseProduct": "Choose a product",
+      "removeRow": "Remove row",
+      "newProductRow": "New product row",
+      "net": "Net",
+      "vat": "VAT",
+      "total": "Total",
+      "saveEstimate": "Save estimate",
+      "createEstimate": "Create estimate",
+      "editEstimate": "Edit estimate"
+    },
+    "detail": {
+      "documentTitle": "ESTIMATE",
+      "clientNumber": "Client no.",
+      "address": "Estimate address",
+      "unitPrice": "Unit price",
+      "amount": "Amount",
+      "totalToPay": "Total to pay",
+      "sendEstimate": "Send the estimate",
+      "createInvoice": "Create invoice",
+      "createOrder": "Create order",
+      "ordersUnavailable": "Orders module not built yet",
+      "duplicate": "Duplicate",
+      "readOnlyStatus": "Read-only until a status-update endpoint exists",
+      "sent": "Sent",
+      "history": "History",
+      "duplicateConfirmation": "Do you want to start a new estimate with the content of this as a starting point?"
+    },
+    "history": {
+      "approved": "Marked as approved",
+      "rejected": "Marked as rejected",
+      "sent": "Marked as sent",
+      "created": "Created"
+    },
+    "footer": {
+      "faq": "FAQ",
+      "help": "Help",
+      "emailUs": "Email us",
+      "callUs": "Call us",
+      "hours": "Mon - Thu 09:00 - 12:00"
+    }
+  },
   "invoices": {
     "title": "Invoices",
     "loading": "Loading invoices…",

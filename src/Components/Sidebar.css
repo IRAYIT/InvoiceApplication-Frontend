@@ -54,7 +54,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 20px;
   padding: 8px 12px;
   overflow-y: auto;
   scrollbar-width: none; /* Firefox */
@@ -72,7 +73,6 @@
   gap: 14px;
   padding: 11px 16px;
   border-radius: 8px;
-  margin-bottom: 4px;
   cursor: pointer;
   color: var(--sidebar-text);
   font-size: 14.5px;

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import EstimateService from "../../services/EstimateService";
 import "./ManageEstimates.css";
 
@@ -61,32 +62,32 @@ const IconTrash = (props) => (
    "Waiting answer" (row), matching the reference. ──────────────────── */
    const STATUS_META = {
     SENT: {
-      groupLabel: "Unanswered",
-      rowLabel: "Waiting answer",
+         groupLabelKey: "unanswered",
+         rowLabelKey: "waitingAnswer",
       className: "status-unanswered",
     },
   
     APPROVED: {
-      groupLabel: "Approved",
-      rowLabel: "Accepted",
+         groupLabelKey: "approved",
+         rowLabelKey: "accepted",
       className: "status-approved",
     },
   
     REJECTED: {
-      groupLabel: "Rejected",
-      rowLabel: "Rejected",
+         groupLabelKey: "rejected",
+         rowLabelKey: "rejected",
       className: "status-rejected",
     },
   
     COMPLETED: {
-      groupLabel: "Completed",
-      rowLabel: "Completed",
+         groupLabelKey: "completed",
+         rowLabelKey: "completed",
       className: "status-completed",
     },
   
     DRAFT: {
-      groupLabel: "Draft",
-      rowLabel: "Draft",
+         groupLabelKey: "draft",
+         rowLabelKey: "draft",
       className: "status-draft",
     },
   };
@@ -101,17 +102,17 @@ const IconTrash = (props) => (
 const STATUS_OPTIONS = [
   {
     value: "APPROVED",
-    label: "Accepted",
+    labelKey: "accepted",
     className: "status-accepted",
   },
   {
     value: "REJECTED",
-    label: "Rejected",
+    labelKey: "rejected",
     className: "status-rejected",
   },
   {
     value: "COMPLETED",
-    label: "Completed",
+    labelKey: "completed",
     className: "status-completed",
   },
 ];
@@ -138,6 +139,7 @@ const formatCurrency = (n, currency) => {
 };
 
 export default function ManageEstimates({ onNavigate }) {
+  const { t, i18n } = useTranslation();
   const [estimates, setEstimates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -148,25 +150,22 @@ export default function ManageEstimates({ onNavigate }) {
   const [openStatusId, setOpenStatusId] = useState(null);
   
 
-  useEffect(() => {
-    fetchEstimates();
-  }, []);
-
-  const fetchEstimates = () => {
-    setLoading(true);
-    setError(null);
-
+  const fetchEstimates = useCallback(() => {
     EstimateService.getAllEstimates()
       .then(({ data }) => {
         setEstimates(Array.isArray(data) ? data : data?.content ?? []);
       })
       .catch((err) => {
-        setError(err?.response?.data?.message || "Failed to load estimates.");
+        setError(err?.response?.data?.message || i18n.t("estimates.errors.loadFailed"));
       })
       .finally(() => {
         setLoading(false);
       });
-  };
+  }, [i18n]);
+
+  useEffect(() => {
+    fetchEstimates();
+  }, [fetchEstimates]);
 
   const rangeStart = `${year}-01-01`;
   const rangeEnd = `${year}-12-31`;
@@ -255,7 +254,7 @@ export default function ManageEstimates({ onNavigate }) {
     } catch (err) {
       setError(
         err?.response?.data?.message ||
-          "Failed to update estimate status."
+          t("estimates.errors.updateStatusFailed")
       );
     }
   };
@@ -276,7 +275,7 @@ export default function ManageEstimates({ onNavigate }) {
       const message =
         err?.response?.data?.message ||
         err?.response?.data?.error ||
-        "This estimate cannot be deleted.";
+        t("estimates.errors.cannotDelete");
   
       setDeleteError(message);
     }
@@ -294,9 +293,8 @@ export default function ManageEstimates({ onNavigate }) {
   // until one exists, so it doesn't silently pretend to work.
   const handleSendToClient = (estimateNumber) => {
     setOpenMenuId(null);
-    // eslint-disable-next-line no-alert
     alert(
-      `"Send to client" isn't wired to the backend yet — estimate #${estimateNumber} was not sent. Add a POST /api/v1/estimates/{id}/send endpoint to enable this.`
+      t("estimates.errors.sendNotImplemented", { estimateNumber })
     );
   };
 
@@ -304,9 +302,9 @@ export default function ManageEstimates({ onNavigate }) {
     return (
       <main className="es-content">
         <div className="es-page-header">
-          <h1>Estimates</h1>
+          <h1>{t("estimates.title")}</h1>
         </div>
-        <div className="es-loading-state">Loading estimates…</div>
+        <div className="es-loading-state">{t("estimates.loading")}</div>
       </main>
     );
   }
@@ -315,7 +313,7 @@ export default function ManageEstimates({ onNavigate }) {
     return (
       <main className="es-content">
         <div className="es-page-header">
-          <h1>Estimates</h1>
+          <h1>{t("estimates.title")}</h1>
         </div>
         <div className="es-error-state">{error}</div>
       </main>
@@ -325,7 +323,7 @@ export default function ManageEstimates({ onNavigate }) {
   return (
     <main className="es-content">
       <div className="es-page-header">
-        <h1>Estimates</h1>
+        <h1>{t("estimates.title")}</h1>
       </div>
 
       <div className="es-toolbar">
@@ -335,16 +333,16 @@ export default function ManageEstimates({ onNavigate }) {
             onClick={() => onNavigate && onNavigate("newEstimate")}
           >
             <IconEstimateDoc />
-            New estimate
+            {t("estimates.newEstimate")}
           </button>
         </div>
 
         <div className="es-center-nav">
-          <button onClick={() => setYear((y) => y - 1)} aria-label="Previous year">
+          <button onClick={() => setYear((y) => y - 1)} aria-label={t("estimates.previousYear")}>
             {"‹"}
           </button>
           <div className="es-year-box">{year}</div>
-          <button onClick={() => setYear((y) => y + 1)} aria-label="Next year">
+          <button onClick={() => setYear((y) => y + 1)} aria-label={t("estimates.nextYear")}>
             {"›"}
           </button>
         </div>
@@ -355,7 +353,7 @@ export default function ManageEstimates({ onNavigate }) {
           <input type="text" value={rangeEnd} readOnly className="es-date-input" />
           <input
             type="text"
-            placeholder="Search"
+            placeholder={t("estimates.searchPlaceholder")}
             className="es-search-input"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -366,14 +364,14 @@ export default function ManageEstimates({ onNavigate }) {
       <div className="es-estimate-area">
         {groups.length === 0 ? (
           <div className="es-empty-state">
-            <p>No estimates to show</p>
+            <p>{t("estimates.empty")}</p>
           </div>
         ) : (
           groups.map((group) => (
             <section className={`es-status-group ${group.meta.className}`} key={group.key}>
               <div className="es-status-summary">
                 <div className="es-status-label">
-                  {group.meta.groupLabel}
+                  {t(`estimates.status.${group.meta.groupLabelKey}`)}
                 </div>
 
                 {Object.entries(group.currencyTotals).map(([currency, values]) => (
@@ -383,7 +381,7 @@ export default function ManageEstimates({ onNavigate }) {
                     </div>
 
                     <div className="es-status-vat">
-                      of which VAT {formatCurrency(values.vat, currency)}
+                      {t("estimates.ofWhichVat", { amount: formatCurrency(values.vat, currency) })}
                     </div>
                   </div>
                 ))}
@@ -391,12 +389,12 @@ export default function ManageEstimates({ onNavigate }) {
 
               <div className="es-status-table">
                 <div className="es-status-table-header">
-                  <div>ESTIMATE NO.</div>
-                  <div>CLIENT</div>
-                  <div>TOTAL</div>
-                  <div>VALID TO</div>
-                  <div>SENT</div>
-                  <div>STATUS</div>
+                  <div>{t("estimates.table.number")}</div>
+                  <div>{t("estimates.table.client")}</div>
+                  <div>{t("estimates.table.total")}</div>
+                  <div>{t("estimates.table.validTo")}</div>
+                  <div>{t("estimates.table.sent")}</div>
+                  <div>{t("estimates.table.status")}</div>
                   <div className="es-menu-col" />
                 </div>
 
@@ -445,7 +443,7 @@ export default function ManageEstimates({ onNavigate }) {
                             )
                           }
                         >
-                          <span>{group.meta.rowLabel}</span>
+                          <span>{t(`estimates.status.${group.meta.rowLabelKey}`)}</span>
 
                           <span className="es-status-arrow">
                             {openStatusId === est.id ? "▲" : "▼"}
@@ -465,7 +463,7 @@ export default function ManageEstimates({ onNavigate }) {
                                 <span
                                   className={`es-status-dot ${option.className}`}
                                 />
-                                <span>{option.label}</span>
+                                <span>{t(`estimates.status.${option.labelKey}`)}</span>
                               </button>
                             ))}
                           </div>
@@ -476,7 +474,7 @@ export default function ManageEstimates({ onNavigate }) {
                       <button
                         type="button"
                         className="es-row-menu-btn"
-                        aria-label="Row actions"
+                        aria-label={t("estimates.rowActions.label")}
                         onClick={() => setOpenMenuId((prev) => (prev === est.id ? null : est.id))}
                       >
                         <IconGear />
@@ -492,20 +490,20 @@ export default function ManageEstimates({ onNavigate }) {
                               onNavigate && onNavigate("clientDetail", est.clientId);
                             }}
                           >
-                            <IconUser /> Go to client
+                            <IconUser /> {t("estimates.rowActions.goToClient")}
                           </button>
                           <button type="button" onClick={handleViewAsPdf}>
-                            <IconPrinter /> View as PDF (Print)
+                            <IconPrinter /> {t("estimates.rowActions.viewPdf")}
                           </button>
                           <button type="button" onClick={() => handleSendToClient(est.estimateNumber)}>
-                            <IconMail /> Send to client
+                            <IconMail /> {t("estimates.rowActions.send")}
                           </button>
                           <button
                             type="button"
                             className="es-row-menu-danger"
                             onClick={() => handleDeleteEstimate(est.id)}
                           >
-                            <IconTrash /> Delete
+                            <IconTrash /> {t("common.delete")}
                           </button>
                         </div>
                       )}
@@ -519,14 +517,14 @@ export default function ManageEstimates({ onNavigate }) {
       </div>
 
       <footer className="es-footer">
-        <span>♡ FAQ</span>
-        <span>❓ Help</span>
-        <span>✉ Email us</span>
-        <span>☎ Ring oss</span>
-        <span>🕒 Mon - Thu 09:00 - 12:00</span>
+        <span>♡ {t("estimates.footer.faq")}</span>
+        <span>❓ {t("estimates.footer.help")}</span>
+        <span>✉ {t("estimates.footer.emailUs")}</span>
+        <span>☎ {t("estimates.footer.callUs")}</span>
+        <span>🕒 {t("estimates.footer.hours")}</span>
       </footer>
 
-      <button className="es-help-btn">❓ Help</button>
+      <button className="es-help-btn">❓ {t("estimates.footer.help")}</button>
 
       {/* Delete error popup */}
       {deleteError && (
@@ -545,7 +543,7 @@ export default function ManageEstimates({ onNavigate }) {
               !
             </div>
 
-            <h3>Unable to delete estimate</h3>
+            <h3>{t("estimates.errors.deleteTitle")}</h3>
 
             <p>{deleteError}</p>
 
@@ -554,7 +552,7 @@ export default function ManageEstimates({ onNavigate }) {
               className="es-error-modal-ok"
               onClick={() => setDeleteError(null)}
             >
-              OK
+              {t("common.close")}
             </button>
 
           </div>

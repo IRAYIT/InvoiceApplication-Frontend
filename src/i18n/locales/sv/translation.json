@@ -98,6 +98,137 @@
     "statistics": "Statistik",
     "settings": "Inställningar"
   },
+  "estimates": {
+    "title": "Offerter",
+    "loading": "Laddar offerter…",
+    "newEstimate": "Ny offert",
+    "previousYear": "Föregående år",
+    "nextYear": "Nästa år",
+    "searchPlaceholder": "Sök",
+    "empty": "Inga offerter att visa",
+    "backToEstimates": "Tillbaka till offerter",
+    "ofWhichVat": "varav moms {{amount}}",
+    "errors": {
+      "loadFailed": "Det gick inte att hämta offerterna.",
+      "loadOneFailed": "Det gick inte att hämta offerten.",
+      "loadDuplicateFailed": "Det gick inte att hämta offerten som ska kopieras.",
+      "loadClientsFailed": "Det gick inte att hämta kunderna.",
+      "updateStatusFailed": "Det gick inte att uppdatera offertens status.",
+      "cannotDelete": "Offerten kan inte tas bort.",
+      "deleteTitle": "Det gick inte att ta bort offerten",
+      "sendNotImplemented": "Det går inte att skicka offerter ännu. Offert nr {{estimateNumber}} har inte skickats.",
+      "sendDetailNotImplemented": "Det går inte att skicka offerter ännu. Offert {{estimateId}} har inte skickats.",
+      "notFound": "Offerten hittades inte.",
+      "updateCurrencyFailed": "Det gick inte att uppdatera valutan.",
+      "chooseClient": "Välj en kund innan du skapar offerten.",
+      "saveFailed": "Det gick inte att spara offerten. Försök igen."
+    },
+    "status": {
+      "unanswered": "Obesvarad",
+      "waitingAnswer": "Väntar på svar",
+      "approved": "Godkänd",
+      "accepted": "Accepterad",
+      "rejected": "Avböjd",
+      "completed": "Slutförd",
+      "draft": "Utkast"
+    },
+    "table": {
+      "number": "OFFERTNR",
+      "client": "KUND",
+      "total": "TOTALT",
+      "validTo": "GILTIG TILL",
+      "sent": "SKICKAD",
+      "status": "STATUS"
+    },
+    "rowActions": {
+      "label": "Radåtgärder",
+      "goToClient": "Gå till kund",
+      "viewPdf": "Visa som PDF (Skriv ut)",
+      "send": "Skicka till kund"
+    },
+    "form": {
+      "loading": "Laddar offert…",
+      "to": "till",
+      "client": "Kund",
+      "viewEditClient": "Visa/redigera kunduppgifter",
+      "noClientSelected": "Ingen kund vald",
+      "editClient": "Redigera kund",
+      "loadingClients": "Laddar kunder…",
+      "noClientsFound": "Inga kunder hittades.",
+      "estimateNumber": "Offertnr",
+      "assignedOnSave": "Tilldelas när du sparar",
+      "estimateDate": "Offertdatum",
+      "paymentTerms": "Betalningsvillkor",
+      "paymentTermsOptions": {
+        "dueOnReceipt": "Betalas vid mottagandet",
+        "net15": "Netto 15 dagar",
+        "net30": "Netto 30 dagar",
+        "net45": "Netto 45 dagar",
+        "net60": "Netto 60 dagar"
+      },
+      "validTo": "Giltig till",
+      "yourReference": "Er referens",
+      "ourReference": "Vår referens",
+      "language": "Språk",
+      "languages": {
+        "Swedish": "Svenska",
+        "English": "Engelska",
+        "Norwegian": "Norska",
+        "Danish": "Danska",
+        "Finnish": "Finska"
+      },
+      "currency": "Valuta",
+      "updatingCurrency": "Uppdaterar valuta…",
+      "table": {
+        "productService": "PRODUKT / TJÄNST",
+        "quantity": "ANTAL",
+        "unit": "ENHET",
+        "price": "PRIS",
+        "excl": "EXKL. MOMS",
+        "vatPercent": "MOMS %",
+        "total": "TOTALT"
+      },
+      "chooseProduct": "Välj en produkt",
+      "removeRow": "Ta bort rad",
+      "newProductRow": "Ny produktrad",
+      "net": "Netto",
+      "vat": "Moms",
+      "total": "Totalt",
+      "saveEstimate": "Spara offert",
+      "createEstimate": "Skapa offert",
+      "editEstimate": "Redigera offert"
+    },
+    "detail": {
+      "documentTitle": "OFFERT",
+      "clientNumber": "Kundnr",
+      "address": "Offertadress",
+      "unitPrice": "À-pris",
+      "amount": "Belopp",
+      "totalToPay": "Att betala",
+      "sendEstimate": "Skicka offerten",
+      "createInvoice": "Skapa faktura",
+      "createOrder": "Skapa order",
+      "ordersUnavailable": "Ordermodulen är inte tillgänglig ännu",
+      "duplicate": "Kopiera",
+      "readOnlyStatus": "Kan inte ändras förrän en funktion för statusuppdatering finns",
+      "sent": "Skickad",
+      "history": "Historik",
+      "duplicateConfirmation": "Vill du skapa en ny offert med innehållet i den här som utgångspunkt?"
+    },
+    "history": {
+      "approved": "Markerad som godkänd",
+      "rejected": "Markerad som avböjd",
+      "sent": "Markerad som skickad",
+      "created": "Skapad"
+    },
+    "footer": {
+      "faq": "Vanliga frågor",
+      "help": "Hjälp",
+      "emailUs": "Mejla oss",
+      "callUs": "Ring oss",
+      "hours": "Mån - tors 09:00 - 12:00"
+    }
+  },
   "invoices": {
     "title": "Fakturor",
     "loading": "Laddar fakturor…",

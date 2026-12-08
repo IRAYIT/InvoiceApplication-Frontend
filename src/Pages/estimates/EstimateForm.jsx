@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import EstimateService from "../../services/EstimateService";
 import ClientService from "../../services/ClientService";
 import ClientQuickEditModal from "../clients/ClientQuickEditModal";
@@ -72,7 +73,7 @@ const IconPlus = (props) => (
    Language and Currency here are LOCAL-ONLY UI — EstimateRequestDTO
    has no fields for either, so nothing about them is sent to the API.
    Remove this note once/if the backend adds support. */
-   function PillDropdown({ icon, label, value, options, onChange }) {
+   function PillDropdown({ icon, label, value, options, onChange, getOptionLabel = (option) => option }) {
     const [open, setOpen] = useState(false);
     const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
     const triggerRef = useRef(null);
@@ -143,7 +144,7 @@ const IconPlus = (props) => (
                     setOpen(false);
                   }}
                 >
-                  {opt}
+                  {getOptionLabel(opt)}
                   {opt === value && <span className="ef-pill-dropdown-check">✓</span>}
                 </button>
               ))}
@@ -156,7 +157,13 @@ const IconPlus = (props) => (
 
 // const CURRENCIES = ["SEK", "INR"]; // local-only, see PillDropdown note above
 const LANGUAGES = ["Swedish", "English", "Norwegian", "Danish", "Finnish"]; // local-only
-const PAYMENT_TERMS_OPTIONS = ["Due on receipt", "Net 15", "Net 30", "Net 45", "Net 60"]; // local-only, used only to compute validUntil
+const PAYMENT_TERMS_OPTIONS = [
+  { value: "Due on receipt", labelKey: "dueOnReceipt" },
+  { value: "Net 15", labelKey: "net15" },
+  { value: "Net 30", labelKey: "net30" },
+  { value: "Net 45", labelKey: "net45" },
+  { value: "Net 60", labelKey: "net60" },
+]; // local-only, used only to compute validUntil
 
 let localRowId = 0;
 const nextRowId = () => `row-${Date.now()}-${localRowId++}`;
@@ -236,6 +243,7 @@ export default function EstimateForm({
   onNavigate,
   onEditClient,
 }) {
+  const { t, i18n } = useTranslation();
   const isEditMode = Boolean(estimateId);
   const isDuplicateMode = !isEditMode && Boolean(duplicateFromId);
 
@@ -312,7 +320,7 @@ export default function EstimateForm({
         );
       })
       .catch((err) => {
-        if (!cancelled) setError(err?.response?.data?.message || "Failed to load estimate.");
+        if (!cancelled) setError(err?.response?.data?.message || i18n.t("estimates.errors.loadOneFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -322,7 +330,7 @@ export default function EstimateForm({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estimateId, isEditMode]);
+  }, [estimateId, isEditMode, i18n]);
 
   // Pre-fill from an existing estimate when duplicating — this still
   // CREATES a new estimate on save (isEditMode stays false): no
@@ -363,7 +371,7 @@ export default function EstimateForm({
       })
       .catch((err) => {
         if (!cancelled)
-          setError(err?.response?.data?.message || "Failed to load the estimate to duplicate.");
+          setError(err?.response?.data?.message || i18n.t("estimates.errors.loadDuplicateFailed"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -373,7 +381,7 @@ export default function EstimateForm({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [duplicateFromId, isDuplicateMode]);
+  }, [duplicateFromId, isDuplicateMode, i18n]);
 
   const updateRow = useCallback((rowKey, patch) => {
     setItems((prev) => prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row)));
@@ -387,17 +395,15 @@ export default function EstimateForm({
     setLoadingClients(true);
     setClientFetchError(null);
     try {
-      const res = await fetch("https://invoice-app-iray-gvctcjhfe6gzf0cc.centralindia-01.azurewebsites.net/api/v1/clients");
-      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-      const data = await res.json();
+      const data = await ClientService.getAllClients();
       const list = Array.isArray(data) ? data : data?.content ?? [];
       setClientList(list);
     } catch (err) {
-      setClientFetchError(err?.message || "Failed to load clients.");
+      setClientFetchError(err?.message || i18n.t("estimates.errors.loadClientsFailed"));
     } finally {
       setLoadingClients(false);
     }
-  }, []);
+  }, [i18n]);
 
   const handleClientFieldClick = () => {
     setShowClientDropdown((prev) => !prev);
@@ -453,7 +459,7 @@ export default function EstimateForm({
           }))
         );
       } catch (err) {
-        setError(err?.response?.data?.message || "Failed to update currency.");
+        setError(err?.response?.data?.message || t("estimates.errors.updateCurrencyFailed"));
       } finally {
         setCurrencyChanging(false);
       }
@@ -509,7 +515,7 @@ export default function EstimateForm({
 
   const handleCreateOrUpdate = async () => {
     if (!selectedClient?.id) {
-      setError("Please choose a client before creating the estimate.");
+      setError(t("estimates.errors.chooseClient"));
       return;
     }
 
@@ -525,7 +531,7 @@ export default function EstimateForm({
       onSaved && onSaved(response.data);
       onNavigate && onNavigate("estimates");
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to save the estimate. Please try again.");
+      setError(err?.response?.data?.message || t("estimates.errors.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -536,7 +542,7 @@ export default function EstimateForm({
   if (loading) {
     return (
       <main className="ef-content">
-        <div className="ef-loading-state">Loading estimate…</div>
+        <div className="ef-loading-state">{t("estimates.form.loading")}</div>
       </main>
     );
   }
@@ -545,9 +551,9 @@ export default function EstimateForm({
     <main className="ef-content">
       <div className="ef-page-header">
         <div className="ef-page-title">
-          {isEditMode ? "Edit" : "New"} estimate
+          {isEditMode ? t("common.edit") : t("estimates.newEstimate")}
           {estimateNumber ? ` (#${estimateNumber})` : ""}
-          {selectedClient?.name ? ` to ${selectedClient.name}` : ""}
+          {selectedClient?.name ? ` ${t("estimates.form.to")} ${selectedClient.name}` : ""}
         </div>
       </div>
 
@@ -557,7 +563,7 @@ export default function EstimateForm({
       <div className="ef-card">
         <div className="ef-grid-row">
           <div className="ef-field ef-field-large">
-            <label>Client</label>
+            <label>{t("estimates.form.client")}</label>
             <div className="ef-client-field-wrap">
               <div className="ef-client-input" onClick={handleClientFieldClick}>
                 <IconCircleX className="ef-client-icon" />
@@ -566,17 +572,17 @@ export default function EstimateForm({
                     type="button"
                     className="ef-client-name ef-client-name-link"
                     onClick={handleClientNameClick}
-                    title="View / edit client details"
+                    title={t("estimates.form.viewEditClient")}
                   >
                     {selectedClient.name}
                   </button>
                 ) : (
-                  <span className="ef-client-name">No client selected</span>
+                  <span className="ef-client-name">{t("estimates.form.noClientSelected")}</span>
                 )}
                 <button
                   type="button"
                   className="ef-client-edit"
-                  aria-label="Edit client"
+                  aria-label={t("estimates.form.editClient")}
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditClient && onEditClient();
@@ -588,14 +594,14 @@ export default function EstimateForm({
 
               {showClientDropdown && (
                 <div className="ef-client-dropdown">
-                  {loadingClients && <div className="ef-client-dropdown-msg">Loading clients…</div>}
+                  {loadingClients && <div className="ef-client-dropdown-msg">{t("estimates.form.loadingClients")}</div>}
                   {clientFetchError && (
                     <div className="ef-client-dropdown-msg ef-client-dropdown-error">
                       {clientFetchError}
                     </div>
                   )}
                   {!loadingClients && !clientFetchError && clientList.length === 0 && (
-                    <div className="ef-client-dropdown-msg">No clients found.</div>
+                    <div className="ef-client-dropdown-msg">{t("estimates.form.noClientsFound")}</div>
                   )}
                   {!loadingClients &&
                     clientList.map((c) => (
@@ -615,16 +621,16 @@ export default function EstimateForm({
 
           <div className="ef-field">
             <label>
-              Estimate no.
+              {t("estimates.form.estimateNumber")}
               <IconHelp className="ef-label-help" />
             </label>
-            <input value={estimateNumber ?? "Assigned on save"} readOnly />
+            <input value={estimateNumber ?? t("estimates.form.assignedOnSave")} readOnly />
           </div>
         </div>
 
         <div className="ef-grid-row ef-five-cols">
           <div className="ef-field">
-            <label>Estimate date</label>
+            <label>{t("estimates.form.estimateDate")}</label>
             <div className="ef-icon-input">
               <IconCalendar className="ef-input-icon" />
               <input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} />
@@ -632,18 +638,18 @@ export default function EstimateForm({
           </div>
 
           <div className="ef-field">
-            <label>Payment terms</label>
+            <label>{t("estimates.form.paymentTerms")}</label>
             <select value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)}>
-              {PAYMENT_TERMS_OPTIONS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {PAYMENT_TERMS_OPTIONS.map(({ value, labelKey }) => (
+                <option key={value} value={value}>
+                  {t(`estimates.form.paymentTermsOptions.${labelKey}`)}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="ef-field">
-            <label>Valid to</label>
+            <label>{t("estimates.form.validTo")}</label>
             <div className="ef-icon-input">
               <IconCalendar className="ef-input-icon" />
               <input
@@ -658,12 +664,12 @@ export default function EstimateForm({
           </div>
 
           <div className="ef-field">
-            <label>Your reference</label>
+            <label>{t("estimates.form.yourReference")}</label>
             <input value={yourReference} onChange={(e) => setYourReference(e.target.value)} />
           </div>
 
           <div className="ef-field">
-            <label>Our reference</label>
+            <label>{t("estimates.form.ourReference")}</label>
             <input value={ourReference} onChange={(e) => setOurReference(e.target.value)} />
           </div>
         </div>
@@ -671,14 +677,15 @@ export default function EstimateForm({
         <div className="ef-options-row">
           <PillDropdown
             icon={<IconGlobe className="ef-pill-icon" />}
-            label="Language"
+            label={t("estimates.form.language")}
             value={language}
             options={LANGUAGES}
             onChange={setLanguage}
+            getOptionLabel={(option) => t(`estimates.form.languages.${option}`)}
           />
           <PillDropdown
             icon={<IconDollar className="ef-pill-icon" />}
-            label="Currency"
+            label={t("estimates.form.currency")}
             value={currency}
             options={CURRENCIES}
             onChange={handleCurrencyChange}
@@ -697,18 +704,18 @@ export default function EstimateForm({
           pointerEvents: currencyChanging ? "none" : "auto",
         }}
       >
-        {currencyChanging && <div className="ef-loading-state">Updating currency…</div>}
+        {currencyChanging && <div className="ef-loading-state">{t("estimates.form.updatingCurrency")}</div>}
         <div className="ef-table-header">
           <div className="ef-col-drag" />
-          <div>PRODUCT / SERVICE</div>
-          <div>QUANTITY</div>
-          <div>UNIT</div>
+          <div>{t("estimates.form.table.productService")}</div>
+          <div>{t("estimates.form.table.quantity")}</div>
+          <div>{t("estimates.form.table.unit")}</div>
           <div>
-            PRICE <span className="ef-header-accent">EXCL.</span>
+            {t("estimates.form.table.price")} <span className="ef-header-accent">{t("estimates.form.table.excl")}</span>
           </div>
-          <div>VAT%</div>
+          <div>{t("estimates.form.table.vatPercent")}</div>
           <div>
-            TOTAL <span className="ef-header-accent">EXCL.</span>
+            {t("estimates.form.table.total")} <span className="ef-header-accent">{t("estimates.form.table.excl")}</span>
           </div>
           <div className="ef-col-delete" />
         </div>
@@ -719,7 +726,7 @@ export default function EstimateForm({
               <IconDrag />
             </div>
             <input
-              placeholder="Choose a product"
+              placeholder={t("estimates.form.chooseProduct")}
               value={row.description}
               onChange={(e) => updateRow(row.rowKey, { description: e.target.value })}
             />
@@ -747,7 +754,7 @@ export default function EstimateForm({
             <button
               type="button"
               className="ef-row-delete"
-              aria-label="Remove row"
+              aria-label={t("estimates.form.removeRow")}
               onClick={() => removeRow(row.rowKey)}
             >
               <IconCircleX />
@@ -758,21 +765,21 @@ export default function EstimateForm({
         <div className="ef-bottom-section">
           <div className="ef-actions">
             <button type="button" className="ef-outline-btn" onClick={addProductRow}>
-              <IconPlus /> New product row
+              <IconPlus /> {t("estimates.form.newProductRow")}
             </button>
           </div>
 
           <div className="ef-summary">
             <div>
-              <span>Net</span>
+              <span>{t("estimates.form.net")}</span>
               <strong>{formatCurrency(subtotal, currency)}</strong>
             </div>
             <div>
-              <span>VAT</span>
+              <span>{t("estimates.form.vat")}</span>
               <strong>{formatCurrency(taxAmount, currency)}</strong>
             </div>
             <div>
-              <span>Total</span>
+              <span>{t("estimates.form.total")}</span>
               <strong>{formatCurrency(totalAmount, currency)}</strong>
             </div>
           </div>
@@ -787,25 +794,25 @@ export default function EstimateForm({
           onClick={handleCreateOrUpdate}
           disabled={saving}
         >
-          {saving ? "Saving…" : isEditMode ? "Save estimate" : "Create estimate"}
+          {saving ? t("common.saving") : isEditMode ? t("estimates.form.saveEstimate") : t("estimates.form.createEstimate")}
         </button>
 
         <button type="button" className="ef-cancel-btn" onClick={handleCancel} disabled={saving}>
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
 
       {/* Footer */}
       <footer className="ef-footer">
-        <span>♡ FAQ</span>
-        <span>❓ Help</span>
-        <span>✉ Email us</span>
-        <span>☎ Ring oss</span>
-        <span>🕒 Mon - Thu 09:00 - 12:00</span>
+        <span>♡ {t("estimates.footer.faq")}</span>
+        <span>❓ {t("estimates.footer.help")}</span>
+        <span>✉ {t("estimates.footer.emailUs")}</span>
+        <span>☎ {t("estimates.footer.callUs")}</span>
+        <span>🕒 {t("estimates.footer.hours")}</span>
       </footer>
 
       <button type="button" className="ef-help-btn">
-        ❓ Help
+        ❓ {t("estimates.footer.help")}
       </button>
 
       {showClientDetailsModal && selectedClient?.id && (
