@@ -116,8 +116,7 @@
       "updateStatusFailed": "Failed to update estimate status.",
       "cannotDelete": "This estimate cannot be deleted.",
       "deleteTitle": "Unable to delete estimate",
-      "sendNotImplemented": "Sending estimates is not available yet. Estimate #{{estimateNumber}} was not sent.",
-      "sendDetailNotImplemented": "Sending estimates is not available yet. Estimate {{estimateId}} was not sent.",
+      "sendFailed": "Estimate could not be sent.",
       "notFound": "Estimate not found.",
       "updateCurrencyFailed": "Failed to update currency.",
       "chooseClient": "Please choose a client before creating the estimate.",
@@ -206,6 +205,7 @@
       "amount": "Amount",
       "totalToPay": "Total to pay",
       "sendEstimate": "Send the estimate",
+      "sending": "Sending...",
       "createInvoice": "Create invoice",
       "createOrder": "Create order",
       "ordersUnavailable": "Orders module not built yet",
@@ -214,6 +214,9 @@
       "sent": "Sent",
       "history": "History",
       "duplicateConfirmation": "Do you want to start a new estimate with the content of this as a starting point?"
+    },
+    "success": {
+      "sent": "Estimate #{{estimateNumber}} was sent."
     },
     "history": {
       "approved": "Marked as approved",

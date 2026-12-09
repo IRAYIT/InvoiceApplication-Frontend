@@ -148,6 +148,7 @@ export default function ManageEstimates({ onNavigate }) {
   const [search, setSearch] = useState("");
   const [openMenuId, setOpenMenuId] = useState(null);
   const [openStatusId, setOpenStatusId] = useState(null);
+  const [sendingEstimateId, setSendingEstimateId] = useState(null);
   
 
   const fetchEstimates = useCallback(() => {
@@ -289,13 +290,32 @@ export default function ManageEstimates({ onNavigate }) {
     window.print();
   };
 
-  // EstimateController has no "send" endpoint — this is a placeholder
-  // until one exists, so it doesn't silently pretend to work.
-  const handleSendToClient = (estimateNumber) => {
+  const handleSendToClient = async (estimate) => {
     setOpenMenuId(null);
-    alert(
-      t("estimates.errors.sendNotImplemented", { estimateNumber })
-    );
+    if (sendingEstimateId) return;
+
+    setSendingEstimateId(estimate.id);
+    setError(null);
+    try {
+      const { data } = await EstimateService.sendEstimate(estimate.id);
+      setEstimates((prev) =>
+        prev.map((item) =>
+          item.id === estimate.id
+            ? { ...item, ...(data || {}), status: data?.status || "SENT" }
+            : item
+        )
+      );
+      alert(t("estimates.success.sent", { estimateNumber: estimate.estimateNumber }));
+    } catch (err) {
+      console.error("Error sending estimate:", err);
+      setError(
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        t("estimates.errors.sendFailed")
+      );
+    } finally {
+      setSendingEstimateId(null);
+    }
   };
 
   if (loading) {
@@ -495,8 +515,14 @@ export default function ManageEstimates({ onNavigate }) {
                           <button type="button" onClick={handleViewAsPdf}>
                             <IconPrinter /> {t("estimates.rowActions.viewPdf")}
                           </button>
-                          <button type="button" onClick={() => handleSendToClient(est.estimateNumber)}>
-                            <IconMail /> {t("estimates.rowActions.send")}
+                          <button
+                            type="button"
+                            onClick={() => handleSendToClient(est)}
+                            disabled={sendingEstimateId === est.id}
+                          >
+                            <IconMail /> {sendingEstimateId === est.id
+                              ? t("estimates.detail.sending")
+                              : t("estimates.rowActions.send")}
                           </button>
                           <button
                             type="button"

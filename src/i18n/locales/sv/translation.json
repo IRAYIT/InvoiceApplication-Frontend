@@ -116,8 +116,7 @@
       "updateStatusFailed": "Det gick inte att uppdatera offertens status.",
       "cannotDelete": "Offerten kan inte tas bort.",
       "deleteTitle": "Det gick inte att ta bort offerten",
-      "sendNotImplemented": "Det går inte att skicka offerter ännu. Offert nr {{estimateNumber}} har inte skickats.",
-      "sendDetailNotImplemented": "Det går inte att skicka offerter ännu. Offert {{estimateId}} har inte skickats.",
+      "sendFailed": "Offerten kunde inte skickas.",
       "notFound": "Offerten hittades inte.",
       "updateCurrencyFailed": "Det gick inte att uppdatera valutan.",
       "chooseClient": "Välj en kund innan du skapar offerten.",
@@ -206,6 +205,7 @@
       "amount": "Belopp",
       "totalToPay": "Att betala",
       "sendEstimate": "Skicka offerten",
+      "sending": "Skickar...",
       "createInvoice": "Skapa faktura",
       "createOrder": "Skapa order",
       "ordersUnavailable": "Ordermodulen är inte tillgänglig ännu",
@@ -214,6 +214,9 @@
       "sent": "Skickad",
       "history": "Historik",
       "duplicateConfirmation": "Vill du skapa en ny offert med innehållet i den här som utgångspunkt?"
+    },
+    "success": {
+      "sent": "Offert nr {{estimateNumber}} har skickats."
     },
     "history": {
       "approved": "Markerad som godkänd",

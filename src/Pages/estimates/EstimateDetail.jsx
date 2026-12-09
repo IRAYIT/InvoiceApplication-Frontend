@@ -92,6 +92,7 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
   const [client, setClient] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [sending, setSending] = useState(false);
 
   // Duplicate is now a two-step flow: clicking "Duplicate" only opens a
   // confirmation dialog; nothing is created until the user confirms, and
@@ -134,11 +135,24 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
   // print dialog, same approach used on the estimates list page.
   const handleViewAsPdf = () => window.print();
 
-  // No "send" endpoint exists yet.
-  const handleSendEstimate = () => {
-    alert(
-      t("estimates.errors.sendDetailNotImplemented", { estimateId })
-    );
+  const handleSendEstimate = async () => {
+    if (!estimate?.id || sending) return;
+
+    setSending(true);
+    try {
+      const { data } = await EstimateService.sendEstimate(estimate.id);
+      setEstimate((current) => ({ ...(current || {}), ...(data || {}), status: data?.status || "SENT" }));
+      alert(t("estimates.success.sent", { estimateNumber: estimate.estimateNumber || estimate.id }));
+    } catch (err) {
+      console.error("Error sending estimate:", err);
+      alert(
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        t("estimates.errors.sendFailed")
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleDuplicateClick = () => setShowDuplicateConfirm(true);
@@ -291,17 +305,19 @@ export default function EstimateDetail({ estimateId, onNavigate }) {
 
         {/* Action panel */}
         <div className="ed-actions-panel">
-          <button type="button" className="ed-send-link" onClick={handleSendEstimate}>
-            {t("estimates.detail.sendEstimate")}
+          <button type="button" className="ed-send-link" onClick={handleSendEstimate} disabled={sending}>
+            {sending ? t("estimates.detail.sending") : t("estimates.detail.sendEstimate")}
           </button>
 
           <button type="button" className="ed-create-invoice-btn" onClick={handleCreateInvoice}>
             {t("estimates.detail.createInvoice")}
           </button>
 
+          {/*
           <button type="button" className="ed-create-order-btn" disabled title={t("estimates.detail.ordersUnavailable")}>
             {t("estimates.detail.createOrder")}
           </button>
+          */}
 
           <button
             type="button"

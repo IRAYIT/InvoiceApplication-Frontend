@@ -6,6 +6,16 @@ const API_URL = import.meta.env.VITE_API_URL || "https://invoice-app-iray-gvctcj
 // After a page reload it is restored from the HttpOnly refresh cookie.
 let accessToken = null;
 
+function readAccessToken(data) {
+  return (
+    data?.token ||
+    data?.accessToken ||
+    data?.access_token ||
+    data?.jwt ||
+    null
+  );
+}
+
 export const setAccessToken = (token) => {
   accessToken = token;
 };
@@ -17,7 +27,10 @@ export const authApi = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-export const api = axios.create({ baseURL: API_URL });
+export const api = axios.create({
+  baseURL: API_URL,
+  withCredentials: true,
+});
 
 const accountApi = axios.create({
   baseURL: `${API_URL}/api/account`,
@@ -29,7 +42,10 @@ let refreshPromise = null;
 
 async function requestRefresh() {
   const res = await authApi.post("/refresh");
-  accessToken = res.data.token;
+  accessToken = readAccessToken(res.data);
+  if (!accessToken) {
+    throw new Error("Refresh response did not include an access token");
+  }
   return res.data;
 }
 
@@ -55,9 +71,27 @@ export function refreshSession() {
  * when the server answers 401, refreshes the session once and repeats the request.
  */
 export function attachAuth(instance) {
-  instance.interceptors.request.use((config) => {
-    if (accessToken && !config.headers.Authorization) {
-      config.headers.Authorization = `Bearer ${accessToken}`;
+  instance.interceptors.request.use(async (config) => {
+    if (!accessToken) {
+      try {
+        await refreshSession();
+      } catch {
+        // Leave the request without an Authorization header. The server will
+        // reject it and the existing 401 handler will sign the user out.
+      }
+    }
+
+    if (accessToken) {
+      if (typeof config.headers?.set === "function") {
+        if (!config.headers.get("Authorization")) {
+          config.headers.set("Authorization", `Bearer ${accessToken}`);
+        }
+      } else {
+        config.headers = config.headers || {};
+        if (!config.headers.Authorization) {
+          config.headers.Authorization = `Bearer ${accessToken}`;
+        }
+      }
     }
     return config;
   });
@@ -75,7 +109,12 @@ export function attachAuth(instance) {
         original._retried = true;
         try {
           await refreshSession();
-          original.headers.Authorization = `Bearer ${accessToken}`;
+          if (typeof original.headers?.set === "function") {
+            original.headers.set("Authorization", `Bearer ${accessToken}`);
+          } else {
+            original.headers = original.headers || {};
+            original.headers.Authorization = `Bearer ${accessToken}`;
+          }
           return instance(original);
         } catch {
           accessToken = null;
@@ -125,7 +164,10 @@ export const AuthApi = {
 
   async login(email, password) {
     const { data } = await authApi.post("/login", { email, password });
-    accessToken = data.token;
+    accessToken = readAccessToken(data);
+    if (!accessToken) {
+      throw new Error("Login response did not include an access token");
+    }
     return data;
   },
 
@@ -141,7 +183,10 @@ export const AuthApi = {
 export const AccountApi = {
   async changePassword(payload) {
     const { data } = await accountApi.post("/change-password", payload);
-    accessToken = data.token; // every other device was logged out; this one gets a fresh session
+    accessToken = readAccessToken(data); // every other device was logged out; this one gets a fresh session
+    if (!accessToken) {
+      throw new Error("Change-password response did not include an access token");
+    }
     return data;
   },
 
